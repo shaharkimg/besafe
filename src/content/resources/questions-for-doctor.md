@@ -1,6 +1,6 @@
 ---
 slug: questions-for-doctor
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "שאלות לשיחה עם הרופא על בליעה"
@@ -12,7 +12,6 @@ references: [asha-dysphagia, nhs-dysphagia]
 layout: sections
 related: [swallowing-difficulty-signs, when-to-see-slp-for-swallowing]
 limitations: "הדף נועד להכנה לשיחה בלבד. הוא אינו כלי אבחוני ואינו מחליף ייעוץ רפואי."
-reviewNotes: "דף חדש."
 ---
 
 ## מה לספר

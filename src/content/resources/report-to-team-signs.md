@@ -1,6 +1,6 @@
 ---
 slug: report-to-team-signs
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "סימנים בארוחה שכדאי לדווח עליהם לצוות המטפל"
@@ -12,7 +12,6 @@ references: [asha-dysphagia, nhs-dysphagia, nhs-stroke]
 layout: sections
 related: [swallowing-difficulty-signs, mealtime-shift-handover]
 limitations: "הדף אינו כלי אבחוני ואינו מחליף את נוהלי המסגרת. במצב חירום פועלים לפי נוהל החירום המקומי."
-reviewNotes: "דף חדש. לבדוק את רשימת הסימנים ואת נוסח החירום."
 ---
 
 ## לדווח בהקדם לגורם הרפואי

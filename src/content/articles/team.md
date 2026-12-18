@@ -15,7 +15,6 @@ references: [asha-dysphagia, asha-id, asha-aac]
 related: [mealtime-shift-handover]
 cta: institution
 legacy: team
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

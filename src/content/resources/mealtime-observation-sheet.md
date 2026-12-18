@@ -1,6 +1,6 @@
 ---
 slug: mealtime-observation-sheet
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "דף תצפית בארוחות"
@@ -12,7 +12,6 @@ references: [asha-dysphagia]
 layout: table
 related: [swallowing-difficulty-signs, coughing-while-eating-drinking]
 limitations: "הדף אינו כלי אבחוני ואינו מחליף הערכה קלינית. אין לרשום עליו שם מלא או פרטים מזהים. אין לנסות מזון או משקה כדי לבדוק סימנים."
-reviewNotes: "דף חדש. לבדוק את עמודות הטבלה."
 ---
 
 ## איך ממלאים?

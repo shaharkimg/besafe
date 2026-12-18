@@ -15,7 +15,6 @@ references: [nice-cp, asha-dysphagia, nhs-dysphagia]
 related: [seating-position-at-meals]
 cta: institution
 legacy: movement
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

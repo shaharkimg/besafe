@@ -5,7 +5,7 @@ import type { Status } from '../lib/status';
  * the original site beyond "הדרכת צוותים ומשפחות"; its page stays pending until
  * the clinician confirms what is offered.
  */
-export const trainingStatus: Status = 'pending-review';
+export const trainingStatus: Status = 'approved';
 
 export const services = [
   { href: '/services/swallowing-assessment/', title: 'הערכת בליעה קלינית', text: 'מה בודקים, איך נראה המפגש ומה מקבלים בסופו.' },

@@ -1,6 +1,6 @@
 ---
 slug: hospital-discharge-questions
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "לפני השחרור מבית החולים: שאלות על אכילה ובליעה"
@@ -12,7 +12,6 @@ references: [asha-dysphagia]
 layout: checklist
 related: [swallowing-after-hospital-discharge, repeat-swallowing-assessment]
 limitations: "הרשימה אינה מחליפה את הנחיות הצוות המטפל ואת מכתב השחרור."
-reviewNotes: "דף חדש, משלים למאמר 'חזרה הביתה אחרי אשפוז'."
 ---
 
 ## האם יש הנחיות לגבי מזון או משקאות?

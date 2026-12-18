@@ -1,6 +1,6 @@
 ---
 slug: shift-handover-sheet
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "דף העברת מידע על ארוחות בין משמרות"
@@ -12,7 +12,6 @@ references: [asha-dysphagia]
 layout: checklist
 related: [mealtime-shift-handover, preparing-staff-for-swallowing-assessment]
 limitations: "התבנית אינה מחליפה את התיעוד במערכת המורשית של המסגרת. אין לרשום עליה פרטים מזהים או רפואיים: היא מזכירה על מה לדבר, לא איפה לתעד."
-reviewNotes: "דף חדש, מבוסס על המאמר 'העברת משמרת'."
 ---
 
 ## ההנחיות שבתוקף

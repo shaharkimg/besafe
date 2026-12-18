@@ -12,7 +12,6 @@ references: [asha-dysphagia, asha-id, asha-aac]
 layout: checklist
 related: [preparing-staff-for-swallowing-assessment, mealtime-shift-handover]
 limitations: "דף זה אינו כלי אבחוני ואינו מחליף הערכה קלינית, ייעוץ רפואי או את נהלי המסגרת. אין לרשום עליו פרטים מזהים או רפואיים: מידע אישי מתעדים רק במערכת המורשית של המסגרת."
-reviewNotes: "הנוסח המקורי מהאתר הקודם, שסומן שם 'טיוטה לביקורת מקצועית'. יש לאשר."
 ---
 
 ## להתחיל באדם עצמו

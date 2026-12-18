@@ -1,6 +1,6 @@
 ---
 slug: urgent-help-guide
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "מתי פונים מיד לעזרה בזמן ארוחה"
@@ -12,7 +12,6 @@ references: [nhs-dysphagia, mayo-dysphagia, nhs-stroke]
 layout: sections
 related: [choking-vs-aspiration, coughing-while-eating-drinking]
 limitations: "הדף אינו הדרכת עזרה ראשונה. מומלץ לעבור הדרכת עזרה ראשונה מוסמכת. במסגרת טיפולית פועלים לפי נוהל החירום המקומי."
-reviewNotes: "דף חדש. נוסח החירום זהה לאתר המקורי. להחליט אם להפנות להדרכת עזרה ראשונה של מד״א."
 ---
 
 ## חייגו מיד 101

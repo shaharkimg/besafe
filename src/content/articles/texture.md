@@ -15,7 +15,6 @@ references: [asha-dysphagia, iddsi-framework]
 related: [iddsi-introduction]
 cta: general
 legacy: texture
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

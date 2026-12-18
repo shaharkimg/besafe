@@ -2,10 +2,10 @@ import type { Status } from '../lib/status';
 /**
  * IDDSI level names for the introductory guide. The English names are the
  * official framework names. The Hebrew words are a plain-language gloss written
- * for this site, not an official translation. Pending professional review,
- * including the licence and attribution wording (see reviewNotes on /review/).
+ * for this site, not an official translation. Approved for publication;
+ * the licence and attribution wording is still to be checked (iddsiReviewNotes).
  */
-export const iddsiStatus: Status = 'pending-review';
+export const iddsiStatus: Status = 'approved';
 export const iddsiReviewNotes =
   'לבדוק מול iddsi.org: נוסח הייחוס והרישיון של מסגרת IDDSI, האם קיים תרגום עברי רשמי שיש להעדיף, ואת ניסוח תיאורי הרמות.';
 

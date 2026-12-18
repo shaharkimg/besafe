@@ -33,13 +33,13 @@ export async function allPages() {
     ...tools.map((t) => ({ ...fixed(toolUrl(t.slug), t.title, t.status), kind: 'כלי' })),
     ...(await getArticles()).map(({ article: a, liveVersion }) => ({
       path: articleUrl(a.data), title: a.data.title, status: a.data.status, updated: a.data.updated,
-      kind: liveVersion ? 'מאמר (גרסה מורחבת)' : 'מאמר', notes: a.data.reviewNotes,
+      kind: liveVersion ? 'מאמר (גרסה מורחבת)' : 'מאמר', notes: a.data.reviewNotes, unreviewed: !a.data.reviewedBy,
     })),
     ...(await getResources()).map((r) => ({
-      path: resourceUrl(r.data.slug), title: r.data.title, status: r.data.status, updated: r.data.updated, kind: 'דף להדפסה', notes: r.data.reviewNotes,
+      path: resourceUrl(r.data.slug), title: r.data.title, status: r.data.status, updated: r.data.updated, kind: 'דף להדפסה', notes: r.data.reviewNotes, unreviewed: !r.data.reviewedBy,
     })),
   ];
-  return pages.filter((p) => isVisible(p.status)) as (ReturnType<typeof fixed> & { notes?: string })[];
+  return pages.filter((p) => isVisible(p.status)) as (ReturnType<typeof fixed> & { notes?: string; unreviewed?: boolean })[];
 }
 
 export const indexablePages = async () => (await allPages()).filter((p) => isLive(p.status));

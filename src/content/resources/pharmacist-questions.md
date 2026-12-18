@@ -1,6 +1,6 @@
 ---
 slug: pharmacist-questions
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "שאלות לרוקח כשקשה לבלוע כדורים"
@@ -12,7 +12,6 @@ references: [asha-dysphagia]
 layout: checklist
 related: [difficulty-swallowing-pills]
 limitations: "הדף נועד להכנה לשיחה. אין לשנות תרופה או צורת נטילה בלי הנחיה של רוקח או רופא."
-reviewNotes: "דף חדש, משלים למאמר 'קושי בבליעת כדורים'."
 ---
 
 ## אילו מהתרופות שלי אסור לכתוש, לחצות או לפתוח?

@@ -15,7 +15,6 @@ references: [asha-dysphagia]
 related: [preparing-for-home-swallowing-assessment]
 cta: family
 legacy: position
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

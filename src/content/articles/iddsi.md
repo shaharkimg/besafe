@@ -15,7 +15,6 @@ references: [iddsi-framework, asha-dysphagia]
 related: [food-and-liquid-texture-changes]
 cta: general
 legacy: iddsi
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

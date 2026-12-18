@@ -13,7 +13,6 @@ const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 const root = 'dist/client';
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.xml': 'application/xml', '.txt': 'text/plain' };
-const production = readFileSync(join(root, 'robots.txt'), 'utf8').includes('Allow: /');
 let server, base, browser;
 
 before(async () => {
@@ -120,7 +119,7 @@ test('accessibility: no serious or critical axe violations, WCAG 2.x A/AA (every
   assert.deepEqual(report, []);
 });
 
-test('mealtime journal keeps entries on the device only', { skip: production && 'journal is pending review: not in production builds' }, async () => {
+test('mealtime journal keeps entries on the device only', async () => {
   const { page, context, external } = await open('/tools/mealtime-journal/');
   const posts = [];
   page.on('request', (r) => r.method() !== 'GET' && posts.push(r.url()));

@@ -15,7 +15,6 @@ references: [asha-dysphagia, nhs-dysphagia, asha-aac]
 related: [swallowing-assessment-without-speech]
 cta: institution
 legacy: handover
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

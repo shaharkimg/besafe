@@ -1,6 +1,6 @@
 import type { Status } from '../lib/status';
 /** Hebrew/English glossary. New content: pending the clinician's review. */
-export const glossaryStatus: Status = 'pending-review';
+export const glossaryStatus: Status = 'approved';
 
 export const glossary: { he: string; en: string; text: string; see?: string }[] = [
   { he: 'דיספגיה', en: 'Dysphagia', text: 'השם המקצועי לקושי בבליעה. הקושי יכול להיות בכל שלב: בהכנת הביס בפה, בהעברתו ללוע או במעבר בוושט.', see: '/symptoms/swallowing-difficulty-signs/' },

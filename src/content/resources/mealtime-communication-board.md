@@ -1,6 +1,6 @@
 ---
 slug: mealtime-communication-board
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "לוח תקשורת לארוחה"
@@ -12,7 +12,6 @@ references: [asha-aac, asha-id]
 layout: board
 related: [swallowing-assessment-without-speech, swallowing-intellectual-disability-adults]
 limitations: "הלוח הוא כלי כללי. אם לאדם יש אמצעי תקשורת אישי, השתמשו בו. מומלץ להתאים את הלוח עם קלינאית תקשורת."
-reviewNotes: "דף חדש. מומלץ להוסיף סמלים גרפיים מאושרים (לבדוק רישוי של סמלים)."
 ---
 
 <div class="board">

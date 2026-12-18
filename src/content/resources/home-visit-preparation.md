@@ -1,6 +1,6 @@
 ---
 slug: home-visit-preparation
-status: pending-review
+status: approved
 published: 2026-12-18
 updated: 2026-12-18
 title: "רשימת הכנה להערכת בליעה בבית"
@@ -12,7 +12,6 @@ references: [asha-dysphagia]
 layout: checklist
 related: [preparing-for-home-swallowing-assessment]
 limitations: "הרשימה כללית. אם קיבלתם הנחיות אחרות מהצוות המטפל, פעלו לפיהן."
-reviewNotes: "דף חדש, מבוסס על המאמר 'איך מתכוננים להערכת בליעה בבית'."
 ---
 
 ## מסמכי שחרור ובדיקות קודמות

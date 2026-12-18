@@ -15,7 +15,6 @@ references: [asha-dysphagia, nhs-dysphagia, mayo-dysphagia]
 related: [preparing-for-home-swallowing-assessment]
 cta: private
 legacy: consult
-reviewNotes: "תוכן מקורי מהאתר הקודם. האתר הקודם ציין שהתוכן ממתין לבדיקת קלינאית; יש לאשר ולמלא reviewedBy."
 ---
 
 ## סביב השולחן

@@ -70,9 +70,9 @@ const unanswered = faq.filter((f) => !f.a);
       </table>
     </section>
     <section>
-      <h2>תוכן שפורסם וטרם נבדק מקצועית</h2>
-      <p>התוכן המקורי של האתר מופיע באתר החי, אך האתר הקודם ציין שהוא ממתין לבדיקת קלינאית. לאחר בדיקה, ממלאים <code>reviewedBy</code> ו-<code>reviewedOn</code> בכל מאמר.</p>
-      <ul>{pages.filter((p) => isLive(p.status) && p.notes).map((p) => <li><a href={p.path}>{p.title}</a></li>)}</ul>
+      <h2>תוכן חי בלי שם בודק</h2>
+      <p>התוכן אושר לפרסום על ידי בעלת האתר, אבל לא צוין מי בדק אותו מקצועית. אם קלינאית בדקה מאמר או דף, ממלאים <code>reviewedBy</code> ו-<code>reviewedOn</code>, ושורת &quot;נבדק מקצועית&quot; תופיע בו.</p>
+      <ul>{pages.filter((p) => isLive(p.status) && p.unreviewed).map((p) => <li><a href={p.path}>{p.title}</a></li>)}</ul>
     </section>
     <section>
       <h2>פרטים עסקיים חסרים ({missing.length})</h2>
