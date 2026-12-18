@@ -247,3 +247,25 @@ body:not(:has(.hero)) .pending-banner+main{padding-top:0}
 .reading th,.reading td{border-bottom:1px solid var(--rule);padding:10px 8px;text-align:start;vertical-align:top}
 /* Reserve the slideshow controls' space before the script shows them (prevents a layout shift). */
 .sequence[hidden]{display:flex!important;visibility:hidden}
+
+/* Vertical rhythm between blocks.
+   Two neighbouring blocks on the same light background used to stack their full paddings
+   (up to 240px on desktop, about 100–150px on a phone). The second block now keeps only a
+   short top padding; blocks with their own background (.deep, .water, .hero, .feature) keep theirs. */
+main > :is(section, .wrap, .page-body):not(.deep, .water, .hero, .feature, .page-head) + :is(section, .page-body):not(.deep, .water, .hero, .feature),
+main > :is(section, .wrap, .page-body):not(.deep, .water, .hero, .feature, .page-head) + script + :is(section, .page-body):not(.deep, .water, .hero, .feature){padding-top:clamp(0px, 4vw - 16px, 40px)}
+.page-head + section:not(.deep, .water, .feature){padding-top:clamp(36px, 5vw, 72px)}
+.page-body > :first-child{margin-top:0}
+/* Sections inside a page body or an article are content groups, not page bands. */
+:is(.page-body, .reading .narrow, .iddsi) > section:not(.deep, .cloth, .process){padding-block:0}
+.page-body > section + section{margin-top:clamp(40px, 5vw, 64px)}
+.iddsi > section + section{margin-top:clamp(28px, 4vw, 48px)}
+.reading .article-faq{margin-top:clamp(32px, 4vw, 48px)}
+@media (width<=760px){
+  /* The photo is wider than the screen; anchor its left edge so the glass of water shows, not the empty black half. */
+  .water .view img{left:0;right:auto}
+  .water .view{height:78vw}
+  .moment:first-child{padding-top:8px}
+  .moment{padding-bottom:44px}
+  .audiences{padding-bottom:32px}
+}
