@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { answeredFaq } from '../data/faq';
+import { faqLd } from '../lib/schema';
+const crumbs = [{ name: 'שאלות נפוצות' }];
+const groups = [
+  ['process', 'לפני ההערכה ובמהלכה'],
+  ['people', 'למי ההערכה מתאימה'],
+  ['practical', 'שאלות מעשיות'],
+] as const;
+---
+<Base
+  title="שאלות נפוצות על הערכת בליעה"
+  description="אפשר להעריך בבית? אדם שאינו מדבר? עם דמנציה? האם חייבים לשנות תפריט? תשובות לשאלות נפוצות לפני הערכת בליעה."
+  crumbs={crumbs}
+  jsonLd={[faqLd(answeredFaq)]}
+>
+  <PageHead title="שאלות נפוצות" deck="יש עוד משהו שמעסיק אתכם לקראת הביקור?" crumbs={crumbs} />
+  <div class="wrap narrow page-body">
+    {groups.map(([g, label]) => {
+      const items = answeredFaq.filter((f) => f.group === g);
+      return items.length > 0 && (
+        <section>
+          <h2>{label}</h2>
+          {items.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      );
+    })}
+    <ContactCta kind="general" />
+  </div>
+</Base>

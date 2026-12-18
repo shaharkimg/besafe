@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import MythsGame from '../../components/tools/MythsGame.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import { myths } from '../../data/myths';
+import { isVisible, isLive } from '../../lib/status';
+const crumbs = [{ name: 'כלים', href: '/tools/' }, { name: 'מיתוס או עובדה?' }];
+const list = myths.filter((m) => isVisible(m.status));
+---
+<Base
+  title="מיתוס או עובדה? משפטים נפוצים על קשיי בליעה"
+  description="״אם הוא לא משתעל, הכול בסדר״? ״רק מבוגרים מאוד מתקשים לבלוע״? משחק קצר עם הסברים על אמונות נפוצות לגבי בליעה."
+  crumbs={crumbs}
+>
+  <PageHead title="מיתוס או עובדה?" deck="משפטים שנשמעים הרבה סביב שולחן האוכל, ומה באמת ידוע." crumbs={crumbs} />
+  <MythsGame />
+  <div class="wrap narrow page-body">
+    <h2>כל המשפטים וההסברים</h2>
+    {list.map((m) => (
+      <details>
+        <summary>{m.text}{!isLive(m.status) && <span class="draft-tag"> טיוטה</span>}</summary>
+        <p><b>{m.fact ? 'עובדה.' : 'מיתוס.'}</b> {m.explain}</p>
+      </details>
+    ))}
+    <ShareBar title="מיתוס או עובדה? משפטים נפוצים על קשיי בליעה" url={new URL('/tools/myths-and-facts/', Astro.site).href} />
+  </div>
+</Base>

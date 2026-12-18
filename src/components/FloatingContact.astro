@@ -1,0 +1,13 @@
+---
+import { business, waHref, telHref } from '../config/business';
+import Icon from './Icon.astro';
+/** Small, persistent contact access. Rendered only when a number is configured. */
+const wa = business.whatsapp;
+const tel = business.phone;
+---
+{(wa || tel) && (
+  <div class="float-contact">
+    {wa && <a href={waHref(wa, 'שלום, אשמח לברר לגבי הערכת בליעה')} target="_blank" rel="noopener" aria-label="שליחת הודעת WhatsApp (נפתח בחלון חדש)" data-track="float-whatsapp"><Icon name="message" /></a>}
+    {tel && <a href={telHref(tel)} aria-label="חיוג לקליניקה" data-track="float-call"><Icon name="phone" /></a>}
+  </div>
+)}

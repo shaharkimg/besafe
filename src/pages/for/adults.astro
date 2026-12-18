@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import Emergency from '../../components/Emergency.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { articleMap, articleUrl } from '../../lib/articles';
+const crumbs = [{ name: 'אני חווה קושי באכילה או בבליעה' }];
+const map = await articleMap();
+const pick = (...s: string[]) => s.map((x) => map.get(x)).filter((a) => a).map((a) => ({ href: articleUrl(a!.data), title: a!.data.title, text: a!.data.deck, status: a!.data.status }));
+---
+<Base
+  title="קשה לי לבלוע או לאכול כמו פעם: מה אפשר לעשות?"
+  description="שיעול בזמן אכילה, תחושה שהאוכל נתקע או ארוחות שמתארכות? מידע למבוגרים שחווים שינוי בבליעה: מה כדאי לברר, ממה להיזהר ואיך פונים להערכה."
+  crumbs={crumbs}
+>
+  <PageHead title="כשהאכילה כבר לא מרגישה כמו פעם" deck="אם משהו השתנה אצלכם בארוחות, זה שווה בירור. לא צריך לחכות שהמצב יחמיר." crumbs={crumbs} art="art-age" label="אני חווה קושי" />
+  <div class="wrap narrow page-body">
+    <p>שינוי בבליעה יכול להופיע בהדרגה: לגימה שגורמת לשיעול, גלולה שקשה לבלוע, ארוחה שמעייפת. אתם מכירים את הגוף שלכם הכי טוב. כדאי לשתף את הרופא בשינוי, ואפשר גם לפנות לקלינאית תקשורת לבירור.</p>
+    <Emergency />
+    <h2>מאיפה להתחיל?</h2>
+    <EntryList items={[
+      { href: '/tools/swallowing-questionnaire/', title: 'שאלון מודעות קצר', text: 'שש שאלות שעוזרות לסדר את המחשבות לפני שיחה עם רופא. התשובות לא נשמרות.' },
+      ...pick('swallowing-difficulty-signs', 'coughing-while-eating-drinking', 'swallowing-and-aging', 'when-to-see-slp-for-swallowing'),
+      { href: '/services/swallowing-assessment/', title: 'מה קורה בהערכת בליעה?', text: 'שמונה שלבים, בקצב שלכם.' },
+    ]} />
+    <ContactCta kind="private" />
+  </div>
+</Base>

@@ -1,0 +1,34 @@
+---
+import Icon from './Icon.astro';
+/** Plain share links: no third-party scripts, nothing loads until a visitor clicks. */
+interface Props { title: string; url: string; summary?: string }
+const { title, url, summary } = Astro.props;
+const text = summary ? `${title}\n${summary}` : title;
+const links = [
+  ['WhatsApp', `https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`],
+  ['Facebook', `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`],
+  ['LinkedIn', `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`],
+];
+---
+<div class="share" data-share>
+  <span class="share-label"><Icon name="share" size={18} /> שיתוף</span>
+  {links.map(([name, href]) => (
+    <a href={href} target="_blank" rel="noopener" data-track={`share-${name.toLowerCase()}`}>{name}<span class="sr-only"> (נפתח בחלון חדש)</span></a>
+  ))}
+  <button type="button" class="copy-link" data-url={url} data-track="share-copy"><Icon name="link" size={17} /> העתקת קישור</button>
+  <span class="copied" role="status"></span>
+</div>
+<script>
+  document.querySelectorAll<HTMLButtonElement>('.copy-link').forEach((b) => {
+    b.onclick = async () => {
+      const status = b.parentElement!.querySelector('.copied')!;
+      try {
+        await navigator.clipboard.writeText(b.dataset.url!);
+        status.textContent = 'הקישור הועתק';
+      } catch {
+        status.textContent = 'לא הצלחנו להעתיק. אפשר להעתיק מסרגל הכתובת.';
+      }
+      setTimeout(() => (status.textContent = ''), 4000);
+    };
+  });
+</script>

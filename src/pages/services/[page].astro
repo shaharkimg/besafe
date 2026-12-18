@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { trainingStatus } from '../../data/services';
+import { isVisible } from '../../lib/status';
+import { serviceLd } from '../../lib/schema';
+/** Service pages that wait for the clinician's confirmation: built only where their status allows. */
+export function getStaticPaths() {
+  return isVisible(trainingStatus) ? [{ params: { page: 'professional-training' } }] : [];
+}
+const crumbs = [{ name: 'שירותים', href: '/services/' }, { name: 'הדרכות לצוותים' }];
+const description = 'הדרכה לצוותי הוסטלים, מחלקות ובתי אבות: זיהוי סימנים לקושי בבליעה, העברת מידע בין משמרות ותמיכה באדם בזמן הארוחה.';
+---
+<Base
+  title="הדרכות לצוותים בנושא אכילה ובליעה"
+  description={description}
+  status={trainingStatus}
+  pendingNote="יש לאשר אילו הדרכות מוצעות בפועל, למי ובאיזה פורמט."
+  crumbs={crumbs}
+  jsonLd={[serviceLd(Astro.site!, { name: 'הדרכות לצוותים בנושא אכילה ובליעה', description, url: new URL('/services/professional-training/', Astro.site).href, audience: 'צוותים טיפוליים' })]}
+>
+  <PageHead title="הדרכות לצוותים" deck="מדריכים, מטפלים ואחיות רואים את הארוחות יום אחר יום. הדרכה משותפת עוזרת לזהות שינוי ולדעת למי לפנות." crumbs={crumbs} art="art-notes" />
+  <div class="wrap narrow page-body">
+    <h2>על מה אפשר לדבר בהדרכה?</h2>
+    <ul>
+      <li>סימנים שכדאי להכיר בזמן הארוחה, ומתי לפנות לבירור.</li>
+      <li>מה עושים במצב חירום, ומה לא מנסים לבד.</li>
+      <li>איך שומרים על ההנחיות המאושרות של כל אדם ומעבירים אותן בין משמרות.</li>
+      <li>איך מנגישים את השיחה על הארוחה לאדם שאינו נעזר בדיבור.</li>
+    </ul>
+    <p>ההדרכה אינה מחליפה הערכה אישית. היא אינה עוסקת בהתאמת מרקמים לאדם מסוים: המלצות כאלה ניתנות רק אחרי הערכה.</p>
+    <ContactCta kind="resource" />
+  </div>
+</Base>

@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../../lib/images';
+import { getArticles, articleUrl } from '../../lib/articles';
+/**
+ * The awareness questionnaire from the original site. The questions and the
+ * emergency logic are unchanged. New: the visitor first says who they are
+ * answering for, and the summary links to relevant reading.
+ * Answers stay in the page; nothing is stored or sent.
+ */
+interface Props { headingLevel?: 'h2' | 'h3' }
+const visible = new Map((await getArticles()).map(({ article }) => [article.data.slug, article]));
+const pick = (...slugs: string[]) =>
+  slugs.map((s) => visible.get(s)).filter(Boolean).map((a) => [a!.data.title, articleUrl(a!.data)]);
+const related = {
+  3: pick('coughing-while-eating-drinking', 'aspiration-and-silent-aspiration'),
+  4: pick('difficulty-swallowing-pills', 'oral-health-and-swallowing'),
+  5: pick('swallowing-difficulty-signs', 'swallowing-and-aging'),
+  any: pick('when-to-see-slp-for-swallowing', 'clinical-assessment-fees-vfss'),
+};
+---
+<div class="sheet">
+  <div id="survey" aria-live="polite" data-related={JSON.stringify(related)}>
+    <Image class="art" src={img('art-survey')} width={195} height={195} alt="" loading="lazy" />
+    <h3>עד שש שאלות קצרות</h3>
+    <p>הסיכום יוצג מיד, בלי למסור פרטים אישיים.</p>
+    <p class="who-q">עבור מי אתם עונים?</p>
+    <div class="who">
+      <button type="button" data-who="self">אני עונה עבור עצמי</button>
+      <button type="button" data-who="family">אני עונה עבור בן משפחה</button>
+      <button type="button" data-who="staff">אני עונה כאיש צוות</button>
+    </div>
+  </div>
+</div>
+<script>
+  const questions = [
+    'האם יש עכשיו מצוקה נשימתית, חנק עם קושי לנשום או חשד לשבץ פתאומי?',
+    'האם מזון תקוע כעת ואי אפשר לבלוע?',
+    'האם יש קושי חדש או מחמיר בבליעה, חום אחרי אירוע חנק, ירידה לא מוסברת במשקל או דלקות ריאה חוזרות?',
+    'האם יש שיעול, כחכוח או שינוי בקול סביב הארוחה?',
+    'האם יש מאמץ בלעיסה, תחושת תקיעות או קושי עם כדורים?',
+    'האם הארוחות התארכו או שיש עייפות או הימנעות ממאכלים?',
+  ];
+  const labels = ['חשד למצב חירום', 'חשד לחסימת מעבר המזון', 'שינוי בבליעה או סימן רפואי נלווה', 'שיעול, כחכוח או שינוי בקול', 'קושי בלעיסה או בבליעה', 'שינוי בהרגלי הארוחה'];
+  const about = { self: 'ענו לגבי עצמכם', family: 'ענו לגבי בן המשפחה', staff: 'ענו לגבי האדם שאתם מלווים' };
+  const YES = 0, NO = 1, UNSURE = 2;
+
+  const box = document.querySelector<HTMLElement>('#survey');
+  if (box) {
+    const related: Record<string, [string, string][]> = JSON.parse(box.dataset.related || '{}');
+    let who: keyof typeof about = 'self';
+    let answers: number[] = [];
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+    const render = () => {
+      const n = answers.length;
+      const emergency = answers.slice(0, 2).findIndex((a) => a !== NO);
+      const urgent = answers.length > 2 && answers[2] !== NO;
+      const done = n === questions.length || emergency >= 0 || urgent;
+      if (done) {
+        const flagged = answers.map((a, i) => (a === NO ? '' : `<div>${labels[i]}${a === UNSURE ? ' (לא בטוחים)' : ''}</div>`)).join('');
+        let advice: string;
+        if (emergency === 0) advice = '<p>בחשד למצב חירום חייגו עכשיו <a href="tel:101">101</a>. אל תמתינו.</p>';
+        else if (emergency === 1) advice = '<p>בחשד לחסימה פנו מיד למיון. בקושי בנשימה חייגו <a href="tel:101">101</a>.</p>';
+        else if (urgent) advice = `<p>פנו לבירור רפואי דחוף עוד היום. ${who === 'staff' ? 'עדכנו מיד את הצוות הרפואי לפי נוהל המסגרת.' : 'במסגרת טיפולית עדכנו מיד את הצוות הרפואי.'} אין להמתין להערכת בליעה.</p>`;
+        else if (answers.every((a) => a === NO)) advice = '<p>לא דווח על הסימנים שנשאלו. זה לא שולל הפרעת בליעה. אם יש חשש, פנו לרופא ולשיחה עם קלינאית תקשורת.</p>';
+        else advice = '<p>יש נושאים שכדאי לברר בהקדם עם רופא. ניתן לשקול גם הערכת בליעה עם קלינאית תקשורת.</p>';
+        const calm = emergency < 0 && !urgent;
+        const reading = calm
+          ? [...new Map([3, 4, 5].filter((i) => answers[i] !== undefined && answers[i] !== NO).flatMap((i) => related[i] || []).concat(related.any || []).map((r) => [r[1], r])).values()].slice(0, 4)
+          : [];
+        box.innerHTML =
+          `<h3 tabindex="-1">סיכום התשובות</h3>${flagged}${advice}` +
+          (calm ? `<a href="/contact/?topic=${who === 'staff' ? 'staff' : who === 'family' ? 'family' : 'consult'}" data-track="survey-contact">להתייעצות עם הקלינאית</a>` : '') +
+          (reading.length ? `<div class="survey-related"><b>לקריאה נוספת</b>${reading.map(([t, u]) => `<a href="${u}">${esc(t)}</a>`).join('')}</div>` : '') +
+          '<p><small>השאלון נועד להעלאת מודעות בלבד. הוא אינו מאבחן, אינו שולל אספירציה ואינו מחליף הערכה מקצועית. אין לשנות מרקמי מזון או נוזלים על סמך התשובות.</small></p>';
+      } else {
+        box.innerHTML =
+          `<progress aria-label="התקדמות בשאלון" value="${n + 1}" max="6"></progress>` +
+          `<h3 tabindex="-1"><small>שאלה ${n + 1} מתוך 6 · ${about[who]}</small>${questions[n]}</h3>` +
+          (urgent || answers[2] === UNSURE ? '<p>אם יש סימן אזהרה או ספק לגביו, פנו עוד היום לבירור רפואי דחוף ללא המתנה לסיום השאלון.</p>' : '') +
+          '<div class="actions"><button type="button">כן</button><button type="button">לא</button><button type="button">לא בטוחים</button></div>';
+        box.querySelectorAll<HTMLButtonElement>('.actions button').forEach((b, i) => (b.onclick = () => { answers.push(i); render(); }));
+      }
+      const back = document.createElement('button');
+      back.type = 'button';
+      back.textContent = done ? 'התחלה מחדש' : n ? 'חזרה לשאלה הקודמת' : 'שינוי הבחירה עבור מי עונים';
+      back.onclick = () => {
+        if (done) answers = [];
+        else if (n) answers.pop();
+        else return location.reload();
+        render();
+      };
+      box.append(back);
+      box.querySelector<HTMLElement>('h3')!.focus();
+    };
+    box.querySelectorAll<HTMLButtonElement>('[data-who]').forEach((b) => (b.onclick = () => { who = b.dataset.who as typeof who; render(); }));
+  }
+</script>

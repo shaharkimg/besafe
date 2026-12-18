@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import { glossary, glossaryStatus } from '../../data/glossary';
+import { isVisible } from '../../lib/status';
+/** Knowledge pages that are not articles. Built only where their status allows. */
+export function getStaticPaths() {
+  return isVisible(glossaryStatus) ? [{ params: { page: 'glossary' } }] : [];
+}
+const crumbs = [{ name: 'מרכז הידע', href: '/knowledge/' }, { name: 'מילון מונחים' }];
+const terms = [...glossary].sort((a, b) => a.he.localeCompare(b.he, 'he'));
+---
+<Base
+  title="מילון מונחים: בליעה ודיספגיה בעברית ובאנגלית"
+  description="מה זה דיספגיה, אספירציה שקטה, FEES, VFSS או IDDSI? מילון מונחים בשפה פשוטה, בעברית ובאנגלית."
+  status={glossaryStatus}
+  pendingNote="יש לאשר את ההגדרות."
+  crumbs={crumbs}
+>
+  <PageHead title="מילון מונחים" deck="מונחים שתשמעו בבית החולים, במכתב השחרור או בהערכה, בשפה פשוטה." crumbs={crumbs} />
+  <div class="wrap narrow page-body glossary">
+    <div class="glossary-search">
+      <label for="term-search">חיפוש מונח</label>
+      <input id="term-search" type="search" autocomplete="off" placeholder="בעברית או באנגלית" />
+    </div>
+    <p class="sr-only" role="status" id="term-count"></p>
+    <dl>
+      {terms.map((t) => (
+        <div data-term={`${t.he} ${t.en}`.toLowerCase()}>
+          <dt>{t.he}<span lang="en">{t.en}</span></dt>
+          <dd><p>{t.text}</p>{t.see && <a class="see" href={t.see}>לקריאה נוספת</a>}</dd>
+        </div>
+      ))}
+    </dl>
+  </div>
+</Base>
+<script>
+  const input = document.getElementById('term-search') as HTMLInputElement;
+  const items = [...document.querySelectorAll<HTMLElement>('[data-term]')];
+  const count = document.getElementById('term-count')!;
+  input.oninput = () => {
+    const q = input.value.trim().toLowerCase();
+    let n = 0;
+    for (const el of items) { const hit = !q || el.dataset.term!.includes(q); el.hidden = !hit; if (hit) n++; }
+    count.textContent = q ? `${n} מונחים נמצאו` : '';
+  };
+</script>

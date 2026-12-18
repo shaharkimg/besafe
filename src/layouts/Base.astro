@@ -1,0 +1,127 @@
+---
+import '../styles/original.css';
+import '../styles/site.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingContact from '../components/FloatingContact.astro';
+import PendingBanner from '../components/PendingBanner.astro';
+import { business } from '../config/business';
+import { isProduction, gscVerification, analyticsEnabled } from '../lib/env';
+import { isLive, type Status } from '../lib/status';
+import { organizationLd, websiteLd, breadcrumbLd } from '../lib/schema';
+
+export interface Crumb { name: string; href?: string }
+interface Props {
+  /** Page title without the brand; the brand is appended. */
+  title: string;
+  /** Use the title as given, without the brand suffix. */
+  fullTitle?: boolean;
+  description: string;
+  status?: Status;
+  pendingNote?: string;
+  crumbs?: Crumb[];
+  jsonLd?: object[];
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+  /** Translations of this page, by locale, once they exist and are reviewed. */
+  alternates?: Record<string, string>;
+  lang?: string;
+  dir?: 'rtl' | 'ltr';
+  bodyClass?: string;
+}
+const {
+  title, fullTitle = false, description, status = 'published', pendingNote, crumbs, jsonLd = [],
+  ogType = 'website', ogImage = '/og/default.png', noindex = false, alternates = {}, lang = 'he', dir = 'rtl', bodyClass,
+} = Astro.props;
+
+const site = Astro.site!;
+const canonical = new URL(Astro.url.pathname, site).href;
+const pageTitle = fullTitle ? title : `${title} | ${business.name}`;
+const indexable = isProduction && !noindex && isLive(status);
+const image = new URL(ogImage, site).href;
+const isHome = Astro.url.pathname === '/';
+
+const ld = [
+  ...(isHome ? [websiteLd(site), organizationLd(site)] : []),
+  ...(crumbs?.length ? [breadcrumbLd(site, crumbs, canonical)] : []),
+  ...jsonLd,
+];
+const hreflang = Object.entries(alternates);
+---
+<!doctype html>
+<html lang={lang} dir={dir}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={indexable ? 'index,follow,max-image-preview:large' : 'noindex,nofollow'} />
+    {hreflang.length > 0 && (
+      <>
+        <link rel="alternate" hreflang="he" href={canonical} />
+        {hreflang.map(([l, href]) => <link rel="alternate" hreflang={l} href={new URL(href, site).href} />)}
+        <link rel="alternate" hreflang="x-default" href={canonical} />
+      </>
+    )}
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="theme-color" content="#071422" />
+    <link rel="preload" href="/fonts/heebo-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={fullTitle ? title : title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:locale" content="he_IL" />
+    <meta property="og:image" content={image} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${business.name}: הערכות בליעה למבוגרים`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {gscVerification && <meta name="google-site-verification" content={gscVerification} />}
+    {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+    <script is:inline>
+      try {
+        for (const c of JSON.parse(localStorage.getItem('a11y') || '[]')) document.documentElement.classList.add(c);
+      } catch (e) {}
+    </script>
+    <slot name="head" />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">דילוג לתוכן</a>
+    <Header />
+    {!isLive(status) && <PendingBanner status={status} note={pendingNote} />}
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <FloatingContact />
+    <script>
+      // Gentle reveal of headings and numbered steps as they scroll into view (as on the original site).
+      const reveal = new IntersectionObserver((entries) => entries.forEach((e) => e.target.classList.toggle('visible', e.isIntersecting)), { rootMargin: '0px 0px -10%' });
+      document.querySelectorAll('ol.steps > li, section:not(.hero) h2').forEach((el) => reveal.observe(el));
+      // Content tables: a keyboard-focusable, labelled scroll box for small screens.
+      document.querySelectorAll('main table').forEach((t) => {
+        if (t.closest('.journal-entries')) return;
+        const box = document.createElement('div');
+        box.className = 'table-scroll';
+        box.tabIndex = 0;
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', 'טבלה, אפשר לגלול לצדדים');
+        t.before(box);
+        box.append(t);
+      });
+    </script>
+    {analyticsEnabled && (
+      <script is:inline>
+        // Only page views and named, non-personal events. No form or questionnaire content is ever sent.
+        document.addEventListener('click', function (e) {
+          var el = e.target.closest && e.target.closest('[data-track]');
+          if (el && window.va) window.va('event', { name: el.getAttribute('data-track') });
+        });
+      </script>
+    )}
+  </body>
+</html>

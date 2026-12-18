@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import Breadcrumbs from './Breadcrumbs.astro';
+import { img } from '../lib/images';
+/** Header band for inner pages, in the style of the original article header. */
+interface Props { title: string; deck?: string; crumbs: { name: string; href?: string }[]; art?: string; label?: string }
+const { title, deck, crumbs, art, label } = Astro.props;
+---
+<div class:list={['page-head', { plain: !art }]}>
+  <div class="wrap spread">
+    <div>
+      <Breadcrumbs items={crumbs} />
+      {label && <p class="label">{label}</p>}
+      <h1>{title}</h1>
+      {deck && <p class="deck">{deck}</p>}
+      <slot />
+    </div>
+    {art && <Image class="art" src={img(art)} alt="" width={280} height={280} loading="eager" />}
+  </div>
+</div>

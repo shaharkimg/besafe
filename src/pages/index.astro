@@ -1,0 +1,387 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Emergency from '../components/Emergency.astro';
+import Signs from '../components/Signs.astro';
+import Stories from '../components/Stories.astro';
+import Process from '../components/Process.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Questionnaire from '../components/tools/Questionnaire.astro';
+import MythsGame from '../components/tools/MythsGame.astro';
+import Anatomy from '../components/tools/Anatomy.astro';
+import { img } from '../lib/images';
+import { getArticles, articleUrl } from '../lib/articles';
+import { getResources, resourceUrl } from '../lib/resources';
+import { answeredFaq } from '../data/faq';
+import { business } from '../config/business';
+
+const articles = (await getArticles()).map((x) => x.article);
+const bySlug = new Map(articles.map((a) => [a.data.slug, a]));
+const featured = ['preparing-staff-for-swallowing-assessment', 'swallowing-assessment-without-speech', 'cerebral-palsy-swallowing-adults']
+  .map((s) => bySlug.get(s)).filter(Boolean);
+const featuredSet = new Set(featured.map((a) => a!.data.slug));
+const library = articles.filter((a) => !featuredSet.has(a.data.slug)).slice(0, 14);
+const resources = (await getResources()).slice(0, 5);
+
+// Old in-page addresses (#/learn/<slug>/, #/info/) now live at real URLs.
+const legacy = Object.fromEntries([
+  ...articles.filter((a) => a.data.legacy).map((a) => [`#/learn/${a.data.legacy}/`, articleUrl(a.data)]),
+  ['#/info/', '/sources/'],
+  ['#/', '/'],
+]);
+
+const hero = [
+  { cls: 'care', alt: 'דייר מחייך אל אשת צוות בזמן ארוחה', d: 'hero-care', m: 'hero-care-mobile' },
+  { cls: 'cinema', alt: 'אדם מחייך ליד החלון ומחזיק כוס מים', d: 'hero-window', m: 'hero-window-mobile' },
+  { cls: 'visit', alt: 'שיחה עם קלינאית תקשורת ליד שולחן האוכל', d: 'hero-visit', m: 'hero-visit-mobile' },
+];
+const heroImgs = await Promise.all(
+  hero.map(async (h) => ({
+    ...h,
+    desk: await getImage({ src: img(h.d), widths: [960, 1280, 1672], format: 'webp' }),
+    mob: await getImage({ src: img(h.m), widths: [640, 1024], format: 'webp' }),
+  })),
+);
+const water = await getImage({ src: img('water'), widths: [960, 1672], format: 'webp' });
+const waterMobile = await getImage({ src: img('water-mobile'), widths: [640, 1024], format: 'webp' });
+
+const audiences = [
+  ['/for/adults/', 'אני חווה קושי באכילה או בבליעה', 'שיעול בשתייה, אוכל שנתקע או כדורים שקשה לבלוע.'],
+  ['/for/families/', 'אני מודאג לגבי אדם קרוב', 'משהו השתנה בארוחות של הורה, בן או בת זוג.'],
+  ['/professionals/', 'אני מטפל או איש צוות', 'ידע, כלים להדפסה ודפי הכנה לעבודה היומיומית.'],
+  ['/services/institutional-assessment/', 'אני מנהל מסגרת טיפולית', 'הערכות בליעה לדיירים ולמטופלים והדרכת צוות.'],
+];
+---
+<Base
+  fullTitle
+  title="הערכת בליעה למבוגרים בבית ובמוסדות | ביס-סייף"
+  description="שיעול בזמן אכילה, קושי בשתייה או שינוי בהרגלי האכילה? ביס-סייף מציעה הערכות בליעה למבוגרים, ביקורי בית והדרכות למשפחות ולצוותים טיפוליים."
+>
+  <script is:inline slot="head" define:vars={{ legacy }}>
+    if (legacy[location.hash] && location.hash !== '#/') location.replace(legacy[location.hash]);
+  </script>
+  {heroImgs[0] && (
+    <link slot="head" rel="preload" as="image" imagesrcset={heroImgs[0].desk.srcSet.attribute} imagesizes="100vw" media="(min-width: 761px)" fetchpriority="high" />
+  )}
+
+  <section class="hero" aria-label="הערכות בליעה למבוגרים">
+    <div class="film">
+      {heroImgs.map((h, i) => (
+        <picture class:list={[h.cls, { active: i === 0 }]} aria-hidden={String(i !== 0)}>
+          <source media="(max-width:760px)" srcset={h.mob.srcSet.attribute} sizes="100vw" />
+          <img src={h.desk.src} srcset={h.desk.srcSet.attribute} sizes="100vw" alt={h.alt} fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
+        </picture>
+      ))}
+    </div>
+    <div class="wrap hero-intro">
+      <div class="copy">
+        <p class="label">הערכות בליעה למבוגרים, בבית ובמסגרות טיפוליות</p>
+        <h1>כשהאכילה כבר לא<br />מרגישה כמו פעם<span>.</span></h1>
+        <p class="deck">אני קלינאית תקשורת ועורכת הערכות בליעה למבוגרים בבית, במוסדות רפואיים ובהוסטלים. למי שחווה קושי באכילה או בשתייה, למשפחות שמודאגות ולצוותים שמלווים את הארוחות.</p>
+        <div class="actions">
+          <a class="btn" href="/contact/" data-track="hero-book"><Icon name="calendar" size={20} /> לתיאום הערכת בליעה</a>
+          <a class="btn outline" href="/tools/swallowing-questionnaire/" data-track="hero-quiz">איך אדע אם כדאי לפנות להערכה? <Icon name="arrow-left" size={21} /></a>
+        </div>
+      </div>
+    </div>
+    <div class="baseline wrap">
+      <div class="sequence" dir="ltr" hidden>
+        <button type="button" class="playback" aria-label="עצירת התמונות"><Icon name="pause" size={17} fill /><Icon name="play" size={17} fill /></button>
+        <b>01</b>
+        <div>
+          {hero.map((h, i) => <button type="button" aria-label={`תמונה ${i + 1} · ${h.alt}`} aria-pressed={String(i === 0)}></button>)}
+        </div>
+        <span>03</span>
+      </div>
+      <a class="scroll" href="#paths"><span>גלו עוד</span><Icon name="chevron-down" /></a>
+    </div>
+  </section>
+
+  <section class="wrap audiences" id="paths" aria-labelledby="paths-title">
+    <p class="label">מאיפה להתחיל?</p>
+    <h2 id="paths-title">מה מביא אתכם לכאן?</h2>
+    <ul>
+      {audiences.map(([href, t, d]) => (
+        <li><a href={href}><b>{t}</b><span>{d}</span><span class="line">להמשך <Icon name="arrow-left" size={20} /></span></a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section id="settings">
+    <div class="wrap setting-grid">
+      <div>
+        <p class="label">לצוותים ולמשפחות</p>
+        <h2>איפה נערכת ההערכה?</h2>
+        <div class="choices" role="group" aria-label="בחירת מסגרת ההערכה" hidden>
+          <button type="button" aria-pressed="true" aria-controls="setting-0">מוסד רפואי</button>
+          <button type="button" aria-pressed="false" aria-controls="setting-1">הוסטל ודיור נתמך</button>
+          <button type="button" aria-pressed="false" aria-controls="setting-2">משפחה ובית</button>
+        </div>
+        <div aria-live="polite">
+          <div class="setting" id="setting-0">
+            <h3>בין המחלקה לחדר האוכל</h3>
+            <p>אחרי שבץ, אשפוז ממושך או שינוי בתפקוד, נברר עם האדם מה השתנה בארוחות שלו. בהסכמתו נשמע גם מה הבחינו האחות, הרופא ושאר אנשי הצוות שמלווים אותו.</p>
+            <p>כדאי לרכז מראש את הנחיות האכילה העדכניות ולברר מי מסייע בפועל בארוחות. בסיום נבדוק עם הצוות מה חשוב להעביר למשמרת הבאה או למסגרת הקולטת.</p>
+            <div class="actions">
+              <a class="btn" href="/contact/?topic=medical">לתיאום במוסד רפואי <Icon name="arrow-left" size={20} /></a>
+              <a class="line" href="/resources/staff-preparation-checklist/"><Icon name="file" size={19} />דף הכנה לצוות</a>
+            </div>
+          </div>
+          <div class="setting" id="setting-1">
+            <h3>מה המדריכים רואים בארוחה?</h3>
+            <p>מדריכה שמכירה את הדיירת יודעת איך היא מסמנת ״די״ ומתי היא מבקשת עוד זמן. כשמתעורר קושי, נברר עם הדיירת ועם מי שמלווה אותה מה השתנה בשגרה ומה עוזר לה להשתתף במפגש.</p>
+            <p>כדאי לתאם עם איש צוות שמכיר את הארוחות ולהביא את אמצעי התקשורת הרגיל של הדיירת. נברר יחד איך להסביר את ההמלצות גם למדריכים שלא היו במפגש.</p>
+            <div class="actions">
+              <a class="btn" href="/contact/?topic=hostel">לתיאום בהוסטל <Icon name="arrow-left" size={20} /></a>
+              <a class="line" href="/resources/staff-preparation-checklist/"><Icon name="file" size={19} />דף הכנה לצוות</a>
+            </div>
+          </div>
+          <div class="setting" id="setting-2">
+            <h3>גם למשפחה יש מה לספר</h3>
+            <p>אם בן משפחה מתגורר במסגרת, תוכלו לשתף את הצוות במה שאתם מכירים מארוחות בבית. בהסכמתו ובהתאם לנהלי המסגרת, אפשר לתאם השתתפות שלכם בהערכה.</p>
+            <p>למי שגר בבית, אפשר לברר התאמה לביקור בית. הכיסא הקבוע, גובה השולחן וכלי האוכל המוכרים עוזרים להבין את השגרה ולהדריך את מי שמסייע בארוחה, תוך חיסכון בנסיעה כשזה מתאים.</p>
+            <div class="actions">
+              <a class="btn" href="/services/home-assessment/">על ביקור הבית <Icon name="arrow-left" size={20} /></a>
+              <a class="line" href="/contact/?topic=family">לפנייה על בן משפחה</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="setting-photos">
+        <Image src={img('setting-ward')} widths={[480, 800, 1000]} sizes="(max-width: 940px) 90vw, 40vw" alt="מפגש של אישה היושבת בכיסא גלגלים עם אשת צוות במחלקה" loading="lazy" />
+        <Image src={img('hero-care')} widths={[640, 1000, 1672]} sizes="(max-width: 940px) 90vw, 40vw" alt="דייר משוחח עם אשת צוות בזמן הארוחה" loading="lazy" hidden />
+        <Image src={img('setting-family')} widths={[640, 1000, 1672]} sizes="(max-width: 940px) 90vw, 40vw" alt="אם ובתה ליד שולחן האוכל" loading="lazy" hidden />
+      </div>
+    </div>
+    <details class="wrap plain-guide">
+      <summary>מה יקרה בפגישה שלי? הסבר בשפה פשוטה</summary>
+      <div>
+        <h3>מי תגיע לפגישה?</h3><p>תגיע קלינאית תקשורת. היא עוזרת לאנשים שקשה להם לאכול או לשתות. אפשר לבקש שמישהו שמכירים יהיה איתנו בפגישה.</p>
+        <h3>איך אספר מה קשה לי?</h3><p>הקלינאית תשאל מה נעים לי לאכול ומה קשה לי. אפשר לענות במילים, בתנועה, בלוח תמונות או במכשיר התקשורת שלי.</p>
+        <h3>האם אצטרך לאכול?</h3><p>קודם נדבר. רק אם זה מתאים ובטוח, הקלינאית תשאל אם אני רוצה לאכול או לשתות בזמן הפגישה. אפשר להגיד או לסמן ״לא״.</p>
+        <h3>מה עושים אם אני רוצה לעצור?</h3><p>בתחילת הפגישה נקבע יחד איך לסמן ״עצור״. אפשר לעצור בכל שלב. בסוף הפגישה אפשר לשאול שאלות ולבקש הסבר נוסף.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="start" class="water">
+    <div class="view">
+      <picture>
+        <source media="(max-width:760px)" srcset={waterMobile.srcSet.attribute} sizes="100vw" />
+        <img src={water.src} srcset={water.srcSet.attribute} sizes="100vw" alt="" loading="lazy" width="1672" height="941" />
+      </picture>
+    </div>
+    <div class="wrap">
+      <div class="moment"><div>
+        <p class="label">בארוחת הערב בהוסטל</p>
+        <h2>זו רק לגימה של מים.<br />אז למה הוא משתעל?</h2>
+        <p>המדריכה שמה לב שדייר שבדרך כלל מבקש עוד מים התחיל להרחיק את הכוס אחרי כמה לגימות. הוא משתעל ומצביע על הגרון. היא עוצרת, מבררת איתו מה הוא מרגיש בדרך שבה הוא רגיל לתקשר ומעדכנת את הצוות הרפואי.</p>
+        <small>תרחיש להמחשה בלבד</small>
+      </div></div>
+      <div class="moment"><div>
+        <p class="label">מה אפשר ללמוד מזה?</p>
+        <h2>איך המים מגיעים למקום הנכון?</h2>
+        <p>כדי שהמים יעברו מהפה לוושט, השרירים צריכים לפעול בתיאום ולסגור לרגע את הדרך לקנה הנשימה.</p>
+        <p>שיעול חוזר בזמן שתייה הוא סימן אפשרי לקושי בבליעה. כדאי לפנות בהקדם לרופא ולברר אם דרושה גם הערכת בליעה.</p>
+        <a class="line" href="#signs">לעוד סימנים שכדאי להכיר <Icon name="arrow-down" size={21} /></a>
+      </div></div>
+    </div>
+  </section>
+
+  <Signs />
+
+  <section class="facts deep">
+    <div class="wrap split">
+      <div>
+        <p class="label">על קצה הלשון</p>
+        <h2>הידעתם?</h2>
+        <p>אצל אדם עם מוגבלות שכלית התפתחותית או קושי בתנועה, הצוות מכיר היטב את העזרה שנדרשת לו בארוחה. נקודת המוצא לבירור היא מה שהאדם מרגיש ומה השתנה לעומת השגרה שלו.</p>
+        <a class="line" href="#quiz">לשאלון המודעות <Icon name="arrow-left" /></a>
+      </div>
+      <div>
+        <details name="facts" open><summary>איך משתתפים בהערכה גם בלי לדבר?</summary><p>אפשר לענות במבט, במחווה או בלוח תמונות. למשל, אם דייר נעזר בלוח כדי לבחור בין פעילויות, נברר איתו איך להשתמש בו גם כדי לתאר כאב או לבקש הפסקה. נוודא שהבנו אותו לפני שממשיכים.</p><p><a href="/knowledge/swallowing-assessment-without-speech/">עוד על תקשורת בזמן ההערכה ←</a></p></details>
+        <details name="facts"><summary>האם צורך בעזרה באכילה מעיד על קושי בבליעה?</summary><p>לא בהכרח. אדם עם שיתוק מוחין, למשל, עשוי להזדקק לעזרה בהרמת הכוס. בהערכה אפשר לברר איתו בנפרד מה דורש מאמץ בהבאת הכוס לפה, בשתייה ובבליעה עצמה.</p><p><a href="/conditions/cerebral-palsy-swallowing-adults/">על שיתוק מוחין ובליעה בבגרות ←</a></p></details>
+        <details name="facts"><summary>למה דווקא מים?</summary><p>מים זורמים מהר. כשיש קושי בשליטה בנוזל או בתזמון הבליעה, לפעמים דווקא לגימה מאתגרת יותר מביס. בהערכה מבררים באילו נסיבות זה קורה והאם נדרשת בדיקה נוספת.</p></details>
+        <details name="facts"><summary>האם תמיד מרגישים כשמזון נכנס לקנה הנשימה?</summary><p>לפעמים אין תגובה מורגשת. זו אחת הסיבות לכך שקלינאית עשויה להמליץ על בדיקה המאפשרת לראות את הבליעה מבפנים.</p></details>
+        <details name="facts"><summary>איך קשורה דלקת ריאות לבליעה?</summary><p>כניסה של רוק או מזון המכילים חיידקים לדרכי הנשימה עלולה לתרום לזיהום. לא כל אספירציה גורמת לדלקת. בבירור משותף עם הרופא מתייחסים גם לבריאות הפה ולמצב הכללי.</p></details>
+        <details name="facts"><summary>מה משתנה במחלה נוירולוגית?</summary><p>הבליעה דורשת תחושה ותיאום של שרירים רבים. אחרי שבץ או בפרקינסון, למשל, עלולים להשתנות הקצב והשליטה בתנועה. בהערכה בודקים כיצד זה מתבטא אצל האדם עצמו.</p></details>
+        <details name="facts"><summary>מה ההבדל בין לעיסה לבליעה?</summary><p>אכילה כוללת גם הבאת מזון לפה והכנתו. בלעיסה מפרקים את המזון, ובבליעה מעבירים אותו מהפה דרך הלוע לוושט. ההבחנה עוזרת להבין באיזה שלב נדרש סיוע.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <Anatomy>
+    <p><a class="line" href="/tools/swallowing-anatomy/">לכלי המלא <Icon name="arrow-left" size={20} /></a></p>
+  </Anatomy>
+
+  <section id="quiz" class="deep">
+    <div class="wrap split">
+      <div>
+        <p class="label">שאלון מודעות קצר</p>
+        <h2>האם כדאי לשקול הערכת בליעה?</h2>
+        <p>ענו עבור עצמכם, בן משפחה או אדם שאתם מלווים במסגרת. הסתמכו על מה שכבר ידוע לכם. אם משהו אינו ברור, בחרו ״לא בטוחים״. אין לנסות לאכול או לשתות לצורך המענה. זהו שאלון מודעות בלבד, ללא תוקף אבחוני. התשובות אינן נשמרות או נשלחות.</p>
+        <Emergency />
+      </div>
+      <Questionnaire />
+    </div>
+  </section>
+
+  <MythsGame />
+
+  <Stories />
+
+  <Process />
+
+  <section class="deep">
+    <div class="wrap split limits">
+      <div>
+        <h2>איך מעבירים המלצות בין משמרות?</h2>
+        <p>כדאי לברר מי אחראי לעדכן את תוכנית הטיפול, היכן מופיעות ההנחיות המאושרות ומי זמין לשאלות של הצוות. כך גם מדריך שנכנס למשמרת ערב יודע מה הוחלט ומתי לפנות שוב לבירור.</p>
+        <p>משתפים מידע רק עם מי שמורשה לקבלו, בהתאם להסכמה ולנהלי המסגרת.</p>
+        <a href="/professionals/mealtime-shift-handover/">מה חשוב למסור לצוות הבא? ←</a>
+      </div>
+      <div>
+        <h2>מה אי אפשר לראות מבחוץ?</h2>
+        <p>הערכה קלינית אינה מתאימה לכל מצב ואינה יכולה לשלול אספירציה. לפעמים צריך לראות את מעבר המזון באמצעות סיב אופטי דרך האף (FEES) או צילום רנטגן בתנועה עם חומר ניגוד (VFSS).</p>
+        <a href="/knowledge/clinical-assessment-fees-vfss/">על ההבדלים בין הבדיקות ←</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="about" class="wrap split">
+    <div class="portrait">
+      <Image src={img('setting-family')} widths={[640, 1000, 1672]} sizes="(max-width: 760px) 90vw, 45vw" loading="lazy" alt="אם ובתה בשיחה. תמונה להמחשה." />
+    </div>
+    <div>
+      <p class="label">נעים להכיר</p>
+      <h2>{business.clinician.name ?? 'קלינאית התקשורת'}</h2>
+      <p>הערכות בליעה למבוגרים בבית, במוסדות רפואיים ובהוסטלים, הדרכת צוותים ומשפחות וביקורי בית לפי התאמה.</p>
+      <blockquote>איך האדם שמולי מבקש עוד רגע? איך הוא מסמן שמשהו לא נוח לו? לפני שניגשים לבדיקה, חשוב לי להכיר את הדרך שלו לענות, לבחור ולעצור.</blockquote>
+      <a class="line" href="/about/">עוד על הגישה המקצועית <Icon name="arrow-left" /></a>
+    </div>
+  </section>
+
+  <section id="learn" class="cloth">
+    <div class="wrap">
+      <p class="label">להעמקת הידע</p>
+      <h2>מרכז הידע</h2>
+      <div class="selection">
+        {featured.map((a) => (
+          <a href={articleUrl(a!.data)}>
+            <Image class="art" src={img(a!.data.art)} alt="" width={178} height={178} loading="lazy" />
+            <h3>{a!.data.title}</h3>
+            <p>{a!.data.deck}</p>
+            <span class="line">לקריאת המאמר <Icon name="arrow-left" /></span>
+          </a>
+        ))}
+      </div>
+      <div class="library">
+        {library.map((a) => <a href={articleUrl(a.data)}>{a.data.title}<Icon name="arrow-left" size={21} /></a>)}
+      </div>
+      <p style="margin-top:28px"><a class="line" href="/knowledge/">לכל מרכז הידע <Icon name="arrow-left" /></a></p>
+    </div>
+  </section>
+
+  {resources.length > 0 && (
+    <section class="wrap split" id="toolkit">
+      <div>
+        <p class="label">חינם, להדפסה ולשיתוף</p>
+        <h2>ארגז הכלים לאכילה ולבליעה</h2>
+        <p>דפים מעשיים להכנה, לתצפית ולהעברת מידע, למשפחות ולצוותים. בלי הרשמה.</p>
+        <a class="line" href="/resources/">לכל הדפים <Icon name="arrow-left" /></a>
+      </div>
+      <ul class="entry-list">
+        {resources.map((r) => (
+          <li><a href={resourceUrl(r.data.slug)}><b>{r.data.title}</b><span>{r.data.description}</span><Icon name="arrow-left" /></a></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section id="faq" class="wrap split">
+    <div>
+      <p class="label">לפני שנפגשים</p>
+      <h2>שאלות נפוצות</h2>
+      <p>יש עוד משהו שמעסיק אתכם לקראת הביקור?</p>
+      <a class="line" href="/faq/">לכל השאלות <Icon name="arrow-left" /></a>
+    </div>
+    <div>
+      {answeredFaq.slice(0, 7).map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+    </div>
+  </section>
+
+  <section id="contact" class="deep">
+    <div class="wrap split">
+      <div>
+        <p class="label">יצירת קשר</p>
+        <h2>בואו נברר יחד</h2>
+        <p>אפשר לפנות לתיאום הערכה בבית או במסגרת, או לשיחת התייעצות. מטעם מסגרת, השאירו פרטים של איש הקשר בצוות בלבד.</p>
+        <Emergency />
+      </div>
+      <ContactForm />
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Hero slideshow (unchanged behaviour from the original).
+  const hero = document.querySelector<HTMLElement>('.hero')!;
+  const seq = hero.querySelector<HTMLElement>('.sequence')!;
+  const pics = hero.querySelectorAll('picture');
+  const dots = seq.querySelectorAll<HTMLButtonElement>(':scope > div > button');
+  const playback = seq.querySelector<HTMLButtonElement>('.playback')!;
+  const media = matchMedia('(prefers-reduced-motion:reduce)');
+  let index = 0, timer = 0, paused = media.matches || document.documentElement.classList.contains('reduce'), inView = true;
+  const tick = () => {
+    clearTimeout(timer);
+    const run = inView && !document.hidden && !paused;
+    hero.classList.toggle('still', !run);
+    playback.classList.toggle('paused', paused);
+    playback.ariaLabel = paused ? 'ניגון התמונות' : 'עצירת התמונות';
+    if (run) timer = window.setTimeout(() => show((index + 1) % pics.length), 9000);
+  };
+  const show = (i: number) => {
+    index = i;
+    pics.forEach((p, j) => {
+      p.classList.toggle('active', j === i);
+      p.setAttribute('aria-hidden', String(j !== i));
+      dots[j].setAttribute('aria-pressed', String(j === i));
+      if (j === i) p.querySelector('img')!.loading = 'eager';
+    });
+    seq.querySelector('b')!.textContent = '0' + (i + 1);
+    tick();
+  };
+  dots.forEach((d, i) => (d.onclick = () => { paused = true; show(i); }));
+  playback.onclick = () => { paused = !paused; tick(); };
+  seq.hidden = false;
+  media.addEventListener('change', () => { paused = media.matches; tick(); });
+  addEventListener('motionchange', () => { paused = media.matches || document.documentElement.classList.contains('reduce'); tick(); });
+  document.addEventListener('visibilitychange', tick);
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; tick(); }).observe(hero);
+  tick();
+
+  // Setting tabs.
+  const choices = document.querySelector<HTMLElement>('#settings .choices')!;
+  const tabs = choices.querySelectorAll('button');
+  const panes = document.querySelectorAll<HTMLElement>('.setting');
+  const photos = document.querySelectorAll<HTMLElement>('.setting-photos img');
+  const pick = (i: number) => tabs.forEach((t, j) => { t.setAttribute('aria-pressed', String(i === j)); panes[j].hidden = j !== i; photos[j].hidden = j !== i; });
+  tabs.forEach((t, i) => (t.onclick = () => pick(i)));
+  pick(0);
+  choices.hidden = false;
+
+  // Water scene zoom on scroll.
+  const waterSection = document.querySelector<HTMLElement>('.water')!;
+  let queued = false;
+  const zoom = () => {
+    queued = false;
+    const r = waterSection.getBoundingClientRect();
+    if (media.matches || r.bottom < 0 || r.top > innerHeight) return;
+    waterSection.style.setProperty('--travel', String(Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)))));
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(zoom); } };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', queue);
+  zoom();
+</script>

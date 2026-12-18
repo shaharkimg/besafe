@@ -1,0 +1,16 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+---
+<Base title="הדף לא נמצא" description="הדף שחיפשתם לא נמצא." noindex>
+  <div class="wrap narrow not-found">
+    <h1>הדף לא נמצא</h1>
+    <p>ייתכן שהכתובת השתנתה. אפשר להתחיל מכאן:</p>
+    <ul class="entry-list">
+      <li><a href="/"><b>דף הבית</b><Icon name="arrow-left" /></a></li>
+      <li><a href="/knowledge/"><b>מרכז הידע</b><Icon name="arrow-left" /></a></li>
+      <li><a href="/symptoms/"><b>סימנים לקושי בבליעה</b><Icon name="arrow-left" /></a></li>
+      <li><a href="/contact/"><b>יצירת קשר</b><Icon name="arrow-left" /></a></li>
+    </ul>
+  </div>
+</Base>

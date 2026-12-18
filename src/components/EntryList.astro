@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+import { isLive, type Status } from '../lib/status';
+/** A plain list of links with a one-line description, used on hubs. */
+interface Props { items: { href: string; title: string; text?: string; status?: Status }[] }
+const { items } = Astro.props;
+---
+<ul class="entry-list">
+  {items.map((i) => (
+    <li>
+      <a href={i.href}>
+        <b>{i.title}{i.status && !isLive(i.status) && <span class="draft-tag">טיוטה</span>}</b>
+        {i.text && <span>{i.text}</span>}
+        <Icon name="arrow-left" />
+      </a>
+    </li>
+  ))}
+</ul>

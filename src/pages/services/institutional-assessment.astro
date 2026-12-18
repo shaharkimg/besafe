@@ -1,0 +1,47 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import EntryList from '../../components/EntryList.astro';
+import { serviceLd } from '../../lib/schema';
+import { getResources, resourceUrl } from '../../lib/resources';
+const crumbs = [{ name: 'שירותים', href: '/services/' }, { name: 'הערכה במוסדות ובמסגרות' }];
+const description = 'הערכת בליעה במחלקה, בבית אבות, בהוסטל או בדיור נתמך: איך מתאמים, מה הצוות מכין מראש ואיך מעבירים המלצות בין משמרות.';
+const resources = (await getResources()).filter((r) => r.data.audiences.includes('institutions'));
+---
+<Base
+  title="הערכת בליעה במוסדות, בבתי אבות ובהוסטלים"
+  description={description}
+  crumbs={crumbs}
+  jsonLd={[serviceLd(Astro.site!, { name: 'הערכת בליעה במסגרות טיפוליות', description, url: new URL('/services/institutional-assessment/', Astro.site).href, audience: 'מסגרות טיפוליות' })]}
+>
+  <PageHead title="הערכת בליעה במסגרות טיפוליות" deck="במוסד רפואי, בבית אבות, בהוסטל או בדיור נתמך. בתיאום עם הצוות, ובמרכז האדם עצמו." crumbs={crumbs} art="setting-ward" />
+  <div class="wrap narrow page-body">
+    <h2>במוסד רפואי</h2>
+    <p>אחרי שבץ, אשפוז ממושך או שינוי בתפקוד, נברר עם האדם מה השתנה בארוחות שלו. בהסכמתו נשמע גם מה הבחינו האחות, הרופא ושאר אנשי הצוות שמלווים אותו.</p>
+    <p>כדאי לרכז מראש את הנחיות האכילה העדכניות ולברר מי מסייע בפועל בארוחות. בסיום נבדוק עם הצוות מה חשוב להעביר למשמרת הבאה או למסגרת הקולטת.</p>
+    <h2>בהוסטל ובדיור נתמך</h2>
+    <p>מדריכה שמכירה את הדיירת יודעת איך היא מסמנת ״די״ ומתי היא מבקשת עוד זמן. כשמתעורר קושי, נברר עם הדיירת ועם מי שמלווה אותה מה השתנה בשגרה ומה עוזר לה להשתתף במפגש.</p>
+    <p>כדאי לתאם עם איש צוות שמכיר את הארוחות ולהביא את אמצעי התקשורת הרגיל של הדיירת. נברר יחד איך להסביר את ההמלצות גם למדריכים שלא היו במפגש.</p>
+    <h2>איך מעבירים המלצות בין משמרות?</h2>
+    <p>כדאי לברר מי אחראי לעדכן את תוכנית הטיפול, היכן מופיעות ההנחיות המאושרות ומי זמין לשאלות של הצוות. משתפים מידע רק עם מי שמורשה לקבלו, בהתאם להסכמה ולנהלי המסגרת.</p>
+    <h2>מי יכול לתאם?</h2>
+    <p>איש קשר מטעם המסגרת יכול להשאיר את שמו ואת מספר הטלפון שלו. בשיחה מבררים מי מרכז את הטיפול, מה נדרש לתיאום ואילו הסכמות דרושות לפי נהלי המקום.</p>
+    {resources.length > 0 && (
+      <>
+        <h2>להכנה מראש</h2>
+        <EntryList items={resources.map((r) => ({ href: resourceUrl(r.data.slug), title: r.data.title, text: r.data.description, status: r.data.status }))} />
+      </>
+    )}
+  </div>
+  <section id="contact" class="deep">
+    <div class="wrap split">
+      <div>
+        <p class="label">פנייה מטעם מסגרת</p>
+        <h2>לתיאום במסגרת</h2>
+        <p>השאירו פרטים של איש הקשר בצוות בלבד. אין לשלוח בטופס שמות, מסמכים או פרטים רפואיים של דיירים.</p>
+      </div>
+      <ContactForm preset="organization" id="org-form" />
+    </div>
+  </section>
+</Base>

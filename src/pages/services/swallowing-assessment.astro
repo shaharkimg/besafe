@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Process from '../../components/Process.astro';
+import Emergency from '../../components/Emergency.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { serviceLd } from '../../lib/schema';
+const crumbs = [{ name: 'שירותים', href: '/services/' }, { name: 'הערכת בליעה קלינית' }];
+const description = 'מה כוללת הערכת בליעה קלינית למבוגרים אצל קלינאית תקשורת, איך מתכוננים, מה אפשר ומה אי אפשר לראות בה, ומה קורה אחריה.';
+---
+<Base
+  title="הערכת בליעה קלינית למבוגרים: מה בודקים ואיך מתכוננים"
+  description={description}
+  crumbs={crumbs}
+  jsonLd={[serviceLd(Astro.site!, { name: 'הערכת בליעה קלינית למבוגרים', description, url: new URL('/services/swallowing-assessment/', Astro.site).href, audience: 'מבוגרים' })]}
+>
+  <PageHead title="הערכת בליעה קלינית" deck="הערכה שמתחילה בשיחה, ממשיכה בבדיקת תפקודי הפה והבליעה ומסתיימת בהמלצות אישיות ובהדרכה." crumbs={crumbs} art="art-survey" />
+  <div class="wrap narrow page-body">
+    <p class="answer">הערכת בליעה קלינית היא מפגש עם קלינאית תקשורת שבו מבררים מה השתנה בארוחות, בודקים את תפקודי הפה והבליעה, ורק כשהדבר מתאים ובטוח מתבוננים באכילה ובשתייה. בסופה מקבלים המלצות אישיות והסבר על המשך הדרך.</p>
+    <h2>למי זה מתאים?</h2>
+    <p>למבוגרים שמשהו השתנה אצלם בארוחות: שיעול חוזר בזמן אכילה או שתייה, קול שנשמע רטוב, ארוחות שמתארכות, הימנעות ממאכלים או ירידה במשקל. גם אחרי שבץ, אשפוז ממושך או שינוי בתפקוד, ולמבוגרים עם מוגבלות או עם צרכי תקשורת מורכבים.</p>
+    <h2>מה אי אפשר לראות מבחוץ?</h2>
+    <p>הערכה קלינית אינה מתאימה לכל מצב ואינה יכולה לשלול אספירציה. לפעמים צריך לראות את מעבר המזון באמצעות סיב אופטי דרך האף (FEES) או צילום רנטגן בתנועה עם חומר ניגוד (VFSS).</p>
+    <p><a class="line" href="/knowledge/clinical-assessment-fees-vfss/">על ההבדלים בין הבדיקות <Icon name="arrow-left" /></a></p>
+    <Emergency />
+  </div>
+  <Process link={false} />
+  <div class="wrap narrow page-body">
+    <h2>איך מתכוננים?</h2>
+    <p>כדאי לרכז מסמכים רפואיים, רשימת תרופות ושאלות. המשיכו לפי הנחיות הצוות המטפל ואל תנסו לעורר סימנים לקראת המפגש.</p>
+    <p><a class="line" href="/knowledge/preparing-for-home-swallowing-assessment/">איך מתכוננים להערכה בבית <Icon name="arrow-left" /></a></p>
+    <ContactCta kind="private" />
+  </div>
+</Base>

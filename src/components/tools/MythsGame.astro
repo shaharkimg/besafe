@@ -1,0 +1,44 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../../lib/images';
+import { myths } from '../../data/myths';
+import { isVisible } from '../../lib/status';
+interface Props { intro?: string }
+const items = myths.filter((m) => isVisible(m.status)).map((m) => [m.text, m.fact, m.explain]);
+---
+<section class="wrap split myths">
+  <div>
+    <Image class="art" src={img('art-notes')} alt="" loading="lazy" width={200} height={200} />
+    <h2>מיתוס או עובדה?</h2>
+    <p>מה דעתכם על המשפט הבא?</p>
+    <slot />
+  </div>
+  <div id="game" aria-live="polite" data-items={JSON.stringify(items)}></div>
+</section>
+<script>
+  const game = document.querySelector<HTMLElement>('#game');
+  if (game) {
+    const items: [string, boolean, string][] = JSON.parse(game.dataset.items!);
+    let score = 0;
+    const show = (i: number) => {
+      if (i === 0) score = 0;
+      const [text, fact, why] = items[i];
+      game.innerHTML = `<small>משפט ${i + 1} מתוך ${items.length}</small><h3 tabindex="-1">${text}</h3><div class="actions"><button type="button">מיתוס</button><button type="button">עובדה</button></div>`;
+      game.querySelectorAll<HTMLButtonElement>('.actions button').forEach((b, choice) => {
+        b.onclick = () => {
+          const right = !!choice === fact;
+          if (right) score++;
+          const last = i === items.length - 1;
+          game.querySelector('div')!.innerHTML =
+            `<p>${right ? 'נכון! ' : ''}${fact ? 'זו עובדה. ' : 'זהו מיתוס. '}${why}</p>` +
+            (last ? `<p><b>ענית נכון על ${score} מתוך ${items.length}.</b></p>` : '') +
+            `<button type="button">${last ? 'לשחק שוב' : 'למשפט הבא ←'}</button>`;
+          const next = game.querySelector<HTMLButtonElement>('div button')!;
+          next.focus();
+          next.onclick = () => { show((i + 1) % items.length); game.querySelector<HTMLElement>('h3')!.focus(); };
+        };
+      });
+    };
+    show(0);
+  }
+</script>

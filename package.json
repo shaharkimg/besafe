@@ -1,0 +1,26 @@
+{
+  "name": "besafe",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "build:production": "CONTENT_MODE=production astro build",
+    "preview": "astro preview",
+    "check:site": "node scripts/check-site.mjs",
+    "test": "npm run build:production && node scripts/check-site.mjs && node --test tests/*.test.mjs",
+    "build:vercel": "astro build && node scripts/vercel-headers.mjs",
+    "images": "node scripts/make-images.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@astrojs/vercel": "8.2.11",
+    "astro": "5.18.2",
+    "qrcode": "1.5.4"
+  },
+  "devDependencies": {
+    "axe-core": "4.14.1"
+  }
+}

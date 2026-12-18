@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+const nav = [
+  ['/services/', 'שירותים'],
+  ['/symptoms/', 'סימנים לקושי'],
+  ['/knowledge/', 'מרכז הידע'],
+  ['/tools/', 'כלים'],
+  ['/professionals/', 'לאנשי מקצוע'],
+  ['/about/', 'נעים להכיר'],
+];
+const here = Astro.url.pathname;
+---
+<header>
+  <div class="wrap bar">
+    <a href="/" class="brand">
+      <img alt="" src="/logo.svg" width="47" height="56" /><span>ביס-סייף<small>קלינאות תקשורת ובליעה</small><span class="sr-only">, לדף הבית</span></span>
+    </a>
+    <nav id="nav" aria-label="ניווט ראשי">
+      {nav.map(([href, label]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+    </nav>
+    <div class="nav-actions">
+      <a class="btn outline" href="/contact/" data-track="contact-header"><Icon name="phone" size={19} /> יצירת קשר</a>
+      <button id="assist" type="button" aria-label="אפשרויות נגישות" aria-haspopup="dialog"><Icon name="accessibility" size={23} /></button>
+      <button id="menu" type="button" aria-expanded="false" aria-controls="nav" aria-label="תפריט"><Icon name="menu" /></button>
+    </div>
+  </div>
+</header>
+<dialog aria-labelledby="access-title">
+  <div class="row">
+    <h2 id="access-title">אפשרויות נגישות</h2>
+    <button type="button" aria-label="סגירה"><Icon name="x" /></button>
+  </div>
+  <label><input type="checkbox" id="larger" /> הגדלת טקסט</label>
+  <label><input type="checkbox" id="underline" /> הדגשת קישורים</label>
+  <label><input type="checkbox" id="reduce" /> הפחתת תנועה</label>
+  <p class="dialog-note">הבחירה נשמרת בדפדפן הזה בלבד.</p>
+  <a href="/accessibility/">הצהרת הנגישות של האתר</a>
+</dialog>
+<script>
+  const header = document.querySelector('header')!;
+  const solid = () => header.classList.toggle('solid', scrollY > 42 || !document.querySelector('.hero'));
+  addEventListener('scroll', solid, { passive: true });
+  solid();
+
+  const dialog = document.querySelector('dialog')!;
+  document.querySelector<HTMLButtonElement>('#assist')!.onclick = () => dialog.showModal();
+  dialog.querySelector('button')!.onclick = () => dialog.close();
+  const root = document.documentElement;
+  dialog.querySelectorAll('input').forEach((input) => {
+    input.checked = root.classList.contains(input.id);
+    input.onchange = () => {
+      root.classList.toggle(input.id, input.checked);
+      try {
+        const prefs = ['larger', 'underline', 'reduce'].filter((c) => root.classList.contains(c));
+        localStorage.setItem('a11y', JSON.stringify(prefs));
+      } catch {}
+      if (input.id === 'reduce') dispatchEvent(new Event('motionchange'));
+    };
+  });
+
+  const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+  const nav = document.querySelector('nav#nav')!;
+  const toggle = (open: boolean) => {
+    menu.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('open', open);
+    if (open) nav.querySelector('a')?.focus();
+  };
+  menu.addEventListener('click', () => toggle(!nav.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!menu.contains(e.target as Node) && !nav.contains(e.target as Node)) toggle(false); });
+  document.addEventListener('focusin', (e) => { if (!header.contains(e.target as Node)) toggle(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('open')) { toggle(false); menu.focus(); }
+  });
+</script>

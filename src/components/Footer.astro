@@ -1,0 +1,38 @@
+---
+import { business } from '../config/business';
+const cols: [string, [string, string][]][] = [
+  ['סביב הארוחה', [
+    ['/symptoms/', 'סימנים לקשיי בליעה'],
+    ['/tools/swallowing-questionnaire/', 'שאלון המודעות'],
+    ['/conditions/', 'מצבים ואוכלוסיות'],
+    ['/knowledge/', 'מרכז הידע'],
+    ['/resources/', 'ארגז הכלים להדפסה'],
+  ]],
+  ['הערכת בליעה', [
+    ['/services/swallowing-assessment/', 'מה כוללת הערכת בליעה'],
+    ['/services/home-assessment/', 'ביקור בית'],
+    ['/services/institutional-assessment/', 'מוסדות והוסטלים'],
+    ['/professionals/', 'לאנשי מקצוע'],
+    ['/faq/', 'שאלות נפוצות'],
+  ]],
+  ['מידע נוסף', [
+    ['/about/', 'קלינאית התקשורת'],
+    ['/sources/', 'מקורות מקצועיים'],
+    ['/privacy/', 'פרטיות'],
+    ['/accessibility/', 'הצהרת נגישות'],
+    ['/contact/', 'יצירת קשר'],
+  ]],
+];
+---
+<footer>
+  <div class="wrap">
+    <a href="/" class="brand"><img alt="" src="/logo.svg" width="47" height="56" /><span>{business.name}<small>{business.tagline}</small></span></a>
+    {cols.map(([title, links]) => (
+      <div>
+        <b>{title}</b>
+        {links.map(([href, label]) => <a href={href}>{label}</a>)}
+      </div>
+    ))}
+  </div>
+  <div class="wrap copy-right">© {business.name} · המידע באתר נועד להעשרה ואינו מחליף הערכה קלינית או ייעוץ רפואי.</div>
+</footer>

@@ -1,0 +1,118 @@
+---
+import { contactFormEnabled } from '../lib/env';
+import { business, telHref, waHref } from '../config/business';
+import Icon from './Icon.astro';
+/**
+ * Short contact form with separate private and organisational paths.
+ * It is shown as active only when delivery is configured (see .env.example);
+ * otherwise it stays visibly disabled with an honest status line.
+ */
+interface Props { preset?: 'private' | 'organization'; id?: string }
+const { preset = 'private', id = 'contact-form' } = Astro.props;
+const topics = {
+  private: [
+    ['home', 'תיאום הערכת בליעה בבית'],
+    ['family', 'בירור עבור בן משפחה'],
+    ['self', 'אני חווה קושי באכילה או בבליעה'],
+    ['consult', 'שיחת התייעצות'],
+  ],
+  organization: [
+    ['medical', 'תיאום הערכה במוסד רפואי'],
+    ['hostel', 'תיאום הערכה בהוסטל או בדיור נתמך'],
+    ['staff', 'התייעצות מטעם צוות המסגרת'],
+    ['training', 'הדרכה לצוות המסגרת'],
+  ],
+};
+const hasDirect = business.phone || business.whatsapp;
+---
+<form id={id} class="contact-form" method="post" action="/api/contact/" novalidate data-enabled={String(contactFormEnabled)} data-preset={preset}>
+  <fieldset class="kind">
+    <legend>הפנייה היא</legend>
+    <label><input type="radio" name="kind" value="private" checked={preset === 'private'} /> פרטית או עבור בן משפחה</label>
+    <label><input type="radio" name="kind" value="organization" checked={preset === 'organization'} /> מטעם מסגרת טיפולית</label>
+  </fieldset>
+  <label>נושא הפנייה
+    <select name="topic" required aria-describedby={`${id}-topic-err`}>
+      <option value="">בחרו את נושא הפנייה</option>
+      {Object.entries(topics).map(([kind, list]) => list.map(([v, t]) => <option value={v} data-kind={kind} hidden={kind !== preset}>{t}</option>))}
+    </select>
+  </label>
+  <p class="field-error" id={`${id}-topic-err`} hidden>בחרו נושא פנייה.</p>
+  <label>שם פרטי של הפונה
+    <input required name="name" maxlength="50" autocomplete="given-name" aria-describedby={`${id}-name-err`} />
+  </label>
+  <p class="field-error" id={`${id}-name-err`} hidden>כתבו שם כדי שנדע את מי לבקש.</p>
+  <label>טלפון לחזרה
+    <input required type="tel" name="phone" inputmode="tel" pattern="0[0-9]{8,9}" autocomplete="tel" placeholder="מספר ישראלי, ללא מקפים" aria-describedby={`${id}-phone-err`} />
+  </label>
+  <p class="field-error" id={`${id}-phone-err`} hidden>כתבו מספר טלפון ישראלי של 9 או 10 ספרות, למשל 0501234567.</p>
+  <fieldset class="method">
+    <legend>איך נוח שנחזור אליכם?</legend>
+    <label><input type="radio" name="method" value="call" checked /> שיחת טלפון</label>
+    <label><input type="radio" name="method" value="whatsapp" /> הודעת WhatsApp</label>
+  </fieldset>
+  <input hidden name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+  <p class="form-note">הפרטים ישמשו לחזרה אליכם בלבד. אין לכתוב כאן שמות של מטופלים או דיירים, אבחנות או מידע רפואי. <a href="/privacy/">מדיניות הפרטיות</a></p>
+  <button type="submit" disabled={!contactFormEnabled}>אשמח שתחזרו אליי</button>
+  <p role="status" class="form-status">{contactFormEnabled ? '' : 'הטופס עדיין אינו מחובר לקליניקה, ולכן אי אפשר לשלוח דרכו פרטים כרגע.'}</p>
+  {hasDirect && (
+    <div class="direct">
+      {business.phone && <a class="btn outline" href={telHref(business.phone)} data-track="contact-call"><Icon name="phone" size={19} /> חיוג</a>}
+      {business.whatsapp && <a class="btn outline" href={waHref(business.whatsapp, 'שלום, אשמח לברר לגבי הערכת בליעה')} target="_blank" rel="noopener" data-track="contact-whatsapp"><Icon name="message" size={19} /> WhatsApp</a>}
+    </div>
+  )}
+</form>
+<script>
+  document.querySelectorAll<HTMLFormElement>('form.contact-form').forEach((form) => {
+    const select = form.querySelector('select')!;
+    const syncKind = () => {
+      const kind = (form.querySelector<HTMLInputElement>('[name=kind]:checked')!).value;
+      select.querySelectorAll<HTMLOptionElement>('option[data-kind]').forEach((o) => (o.hidden = o.dataset.kind !== kind));
+      if (select.selectedOptions[0]?.hidden) select.value = '';
+    };
+    form.querySelectorAll('[name=kind]').forEach((r) => r.addEventListener('change', syncKind));
+    // Preselect a topic from ?topic= (set by contextual buttons across the site).
+    const want = new URLSearchParams(location.search).get('topic');
+    const opt = want && select.querySelector<HTMLOptionElement>(`option[value="${CSS.escape(want)}"]`);
+    if (opt) {
+      form.querySelector<HTMLInputElement>(`[name=kind][value=${opt.dataset.kind}]`)!.checked = true;
+      syncKind();
+      select.value = want!;
+    }
+    if (form.dataset.enabled !== 'true') return;
+
+    const status = form.querySelector('.form-status')!;
+    const button = form.querySelector('button')!;
+    const check = (el: HTMLInputElement | HTMLSelectElement) => {
+      const err = form.querySelector<HTMLElement>('#' + el.getAttribute('aria-describedby'));
+      const ok = el.checkValidity() && !(el.name === 'name' && !el.value.trim());
+      el.setAttribute('aria-invalid', String(!ok));
+      if (err) err.hidden = ok;
+      return ok;
+    };
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLSelectElement>('select, input[name=name], input[name=phone]')];
+      const bad = fields.filter((f) => !check(f));
+      if (bad.length) { bad[0].focus(); status.textContent = 'יש לתקן את השדות המסומנים.'; return; }
+      button.disabled = true;
+      status.textContent = 'שולחים…';
+      try {
+        const res = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error();
+        form.reset();
+        status.textContent = 'הפנייה התקבלה. נחזור אליכם בהקדם. תודה!';
+        (window as any).va?.('event', { name: 'contact-submitted' });
+      } catch {
+        status.textContent = 'לא הצלחנו לשלוח את הפנייה. נסו שוב מאוחר יותר.';
+      } finally {
+        button.disabled = false;
+      }
+    };
+  });
+</script>

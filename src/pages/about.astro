@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactCta from '../components/ContactCta.astro';
+import { business } from '../config/business';
+import { personLd } from '../lib/schema';
+const c = business.clinician;
+const crumbs = [{ name: 'נעים להכיר' }];
+const person = personLd(Astro.site!);
+const credentials = ([
+  ['השכלה', c.education],
+  ['ניסיון קליני', c.experience],
+  ['הכשרות', c.training],
+  ['תחומי התמחות', c.expertise],
+] as const).filter(([, v]) => v.length);
+---
+<Base
+  title={c.name ? `${c.name}, ${c.title}` : 'נעים להכיר: הגישה המקצועית'}
+  description="הערכות בליעה למבוגרים בבית, במוסדות רפואיים ובהוסטלים, הדרכת צוותים ומשפחות. הגישה: להכיר קודם את הדרך של האדם לענות, לבחור ולעצור."
+  crumbs={crumbs}
+  jsonLd={person ? [person] : []}
+>
+  <PageHead title={c.name ?? 'נעים להכיר'} deck={c.name ? c.title : `${c.title} ב${business.name}`} crumbs={crumbs} />
+  <div class="wrap narrow page-body" id="clinician">
+    <p>הערכות בליעה למבוגרים בבית, במוסדות רפואיים ובהוסטלים, הדרכת צוותים ומשפחות וביקורי בית לפי התאמה.</p>
+    <blockquote>איך האדם שמולי מבקש עוד רגע? איך הוא מסמן שמשהו לא נוח לו? לפני שניגשים לבדיקה, חשוב לי להכיר את הדרך שלו לענות, לבחור ולעצור.</blockquote>
+    <h2>הגישה</h2>
+    <p>כל הערכה מתייחסת לאדם מסוים, למצבו ולבחירותיו. ההמלצות נשקלות יחד עם האדם ועם מי שמלווה אותו, תוך התייחסות להעדפות, לבטיחות ולהנאה מהארוחה. כשהאדם אינו נעזר בדיבור, פונים אליו ישירות, נותנים לו זמן ומשתמשים באמצעי התקשורת שלו.</p>
+    {credentials.length > 0 && (
+      <div class="credentials">
+        {credentials.map(([label, items]) => <div><b>{label}</b><ul>{items.map((i) => <li>{i}</li>)}</ul></div>)}
+      </div>
+    )}
+    {c.licenseNumber && <p>רישיון משרד הבריאות מס׳ {c.licenseNumber}</p>}
+    {business.serviceLanguages.length > 0 && <p>שפות הטיפול: {business.serviceLanguages.join(', ')}.</p>}
+    <ContactCta kind="general" />
+  </div>
+</Base>

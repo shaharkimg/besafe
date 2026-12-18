@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import { tools, toolUrl } from '../../data/tools';
+import { isVisible } from '../../lib/status';
+const crumbs = [{ name: 'כלים אינטראקטיביים' }];
+const items = tools.filter((t) => isVisible(t.status)).map((t) => ({ href: toolUrl(t.slug), title: t.title, text: t.text, status: t.status }));
+---
+<Base
+  title="כלים אינטראקטיביים על בליעה ואכילה"
+  description="שאלון מודעות, המחשה של מסלול הבליעה, מיתוסים ועובדות ותרחישים מהשטח. כלים ללמידה, לא לאבחון. שום מידע לא נשלח."
+  crumbs={crumbs}
+>
+  <PageHead title="כלים אינטראקטיביים" deck="כלים ללמידה ולהכנה לשיחה עם הצוות. הם אינם מאבחנים, אינם נותנים ציון סיכון ואינם ממליצים על מזון או מרקם." crumbs={crumbs} art="art-survey" />
+  <div class="wrap narrow page-body">
+    <EntryList items={items} />
+    <p><small>שום תשובה או רישום בכלים האלה לא נשלחים מהמכשיר שלכם. <a href="/privacy/">עוד על פרטיות</a></small></p>
+  </div>
+</Base>

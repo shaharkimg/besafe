@@ -1,0 +1,18 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Stories from '../../components/Stories.astro';
+import ContactCta from '../../components/ContactCta.astro';
+const crumbs = [{ name: 'כלים', href: '/tools/' }, { name: 'תרחישים מהשטח' }];
+---
+<Base
+  title="מה השתנה בארוחה? תרחישים מהוסטל, ממחלקה ומהבית"
+  description="רגעים מוכרים מארוחות בהוסטל, במחלקה ובבית, ומה אפשר ללמוד מהם על קשיי בליעה. תרחישים להמחשה, לא מקרים אמיתיים."
+  crumbs={crumbs}
+>
+  <PageHead title="תרחישים מהשטח" deck="תרחישים להמחשה בלבד. הם אינם מתארים אנשים אמיתיים." crumbs={crumbs} />
+  <Stories heading="מה השתנה בארוחה?" />
+  <div class="wrap narrow page-body">
+    <ContactCta kind="institution" />
+  </div>
+</Base>

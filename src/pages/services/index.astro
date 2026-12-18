@@ -1,0 +1,31 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import Process from '../../components/Process.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { services, trainingStatus } from '../../data/services';
+import { isVisible } from '../../lib/status';
+const crumbs = [{ name: 'שירותים' }];
+const items = [
+  ...services,
+  ...(isVisible(trainingStatus) ? [{ href: '/services/professional-training/', title: 'הדרכות לצוותים', text: 'מפגשי הדרכה למדריכים, מטפלים ואנשי צוות.', status: trainingStatus }] : []),
+];
+---
+<Base
+  title="שירותי הערכת בליעה: בבית, במוסדות ובהוסטלים"
+  description="הערכת בליעה קלינית למבוגרים, ביקור בית והערכה במוסדות ובהוסטלים: מה כוללת כל אפשרות, למי היא מתאימה ואיך מתאמים."
+  crumbs={crumbs}
+>
+  <PageHead title="הערכות בליעה למבוגרים" deck="בבית, במוסדות רפואיים, בבתי אבות ובהוסטלים. הערכה קלינית שמתחילה באדם עצמו ובשגרת הארוחות שלו." crumbs={crumbs} art="art-consult" />
+  <div class="wrap">
+    <section class="topic-group" aria-labelledby="list">
+      <div><h2 id="list">השירותים</h2><p>לא בטוחים מה מתאים? אפשר להתחיל בשיחת התייעצות קצרה.</p></div>
+      <EntryList items={items} />
+    </section>
+  </div>
+  <Process />
+  <div class="wrap narrow page-body">
+    <ContactCta kind="private" />
+  </div>
+</Base>

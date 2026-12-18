@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHub from '../../components/SectionHub.astro';
+import ContactCta from '../../components/ContactCta.astro';
+const crumbs = [{ name: 'מצבים ואוכלוסיות' }];
+---
+<Base
+  title="בליעה אחרי שבץ, בפרקינסון, בדמנציה ובמוגבלות: מידע למשפחות"
+  description="איך שבץ, פרקינסון, דמנציה, שיתוק מוחין ומוגבלות שכלית התפתחותית יכולים להשפיע על אכילה ובליעה אצל מבוגרים, ומה כדאי לברר."
+  crumbs={crumbs}
+>
+  <PageHead title="מצבים ואוכלוסיות" deck="מצבים נוירולוגיים, מוגבלות וצרכים מורכבים יכולים להשפיע על האכילה בדרכים שונות. בכל מאמר: מה אפשר לראות סביב השולחן ומה כדאי לברר." crumbs={crumbs} art="setting-ward" />
+  <div class="wrap">
+    <SectionHub section="conditions" />
+  </div>
+  <div class="wrap narrow page-body">
+    <ContactCta kind="family" />
+  </div>
+</Base>

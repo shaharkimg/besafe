@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import Emergency from '../../components/Emergency.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { articleMap, articleUrl } from '../../lib/articles';
+const crumbs = [{ name: 'אני מודאג לגבי אדם קרוב' }];
+const map = await articleMap();
+const pick = (...s: string[]) => s.map((x) => map.get(x)).filter((a) => a).map((a) => ({ href: articleUrl(a!.data), title: a!.data.title, text: a!.data.deck, status: a!.data.status }));
+---
+<Base
+  title="הורה או בן משפחה משתעל באוכל? מידע למשפחות"
+  description="מודאגים מהארוחות של הורה או של אדם קרוב? מה כדאי לשים לב אליו, איך מדברים על זה, מתי פונים לבירור ואיך משתתפים בהערכת הבליעה."
+  crumbs={crumbs}
+>
+  <PageHead title="כשאתם מודאגים לגבי אדם קרוב" deck="אתם רואים את הארוחות מקרוב. מה שאתם מבחינים בו יכול לעזור, גם כשעוד לא ברור מה בדיוק השתנה." crumbs={crumbs} art="setting-family" label="למשפחות" />
+  <div class="wrap narrow page-body">
+    <p>התחילו בשיחה עם האדם עצמו: מה הוא מרגיש, מה מפריע לו ומה חשוב לו בארוחה. שתפו את הרופא בשינויים שראיתם, כמו שיעול חוזר, ארוחות ארוכות או ירידה בכמות האוכל. אל תנסו לבדוק לבד בלגימות או במאכלים מיוחדים.</p>
+    <Emergency />
+    <h2>מה כדאי לקרוא?</h2>
+    <EntryList items={[
+      ...pick('swallowing-difficulty-signs', 'swallowing-and-dementia', 'swallowing-after-stroke', 'swallowing-and-parkinsons', 'oral-health-and-swallowing', 'seating-position-at-meals'),
+      { href: '/services/home-assessment/', title: 'הערכת בליעה בבית', text: 'בסביבה המוכרת, כשהמצב הרפואי מאפשר זאת.' },
+    ]} />
+    <ContactCta kind="family" />
+  </div>
+</Base>

@@ -1,0 +1,41 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHub from '../../components/SectionHub.astro';
+import EntryList from '../../components/EntryList.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { getResources, resourceUrl } from '../../lib/resources';
+import { trainingStatus } from '../../data/services';
+import { isVisible } from '../../lib/status';
+const crumbs = [{ name: 'לאנשי מקצוע' }];
+const resources = (await getResources()).filter((r) => r.data.audiences.some((a) => a === 'caregivers' || a === 'institutions' || a === 'professionals'));
+const services = [
+  { href: '/services/institutional-assessment/', title: 'הערכת בליעה במסגרת טיפולית', text: 'במחלקה, בבית אבות, בהוסטל או בדיור נתמך, בתיאום עם הצוות.' },
+  ...(isVisible(trainingStatus) ? [{ href: '/services/professional-training/', title: 'הדרכות לצוותים', text: 'מפגשי הדרכה למדריכים, מטפלים ואנשי צוות.', status: trainingStatus }] : []),
+];
+---
+<Base
+  title="ביס-סייף לאנשי מקצוע: הערכות בליעה והדרכה לצוותים"
+  description="למנהלי מסגרות, אחיות, מדריכים ומטפלים: תיאום הערכת בליעה במסגרת, הכנת הצוות, העברת מידע בין משמרות ודפים מעשיים להדפסה."
+  crumbs={crumbs}
+>
+  <PageHead title="ביס-סייף לאנשי מקצוע" deck="למנהלי מסגרות, לאחיות, למדריכים ולמטפלים. איך מתאמים הערכה, מה מכינים מראש ואיך שומרים על רצף בין המשמרות." crumbs={crumbs} art="setting-ward" />
+  <div class="wrap">
+    <section class="topic-group" aria-labelledby="svc">
+      <div><h2 id="svc">שירותים למסגרות</h2><p>הפנייה מטעם מסגרת נעשית על ידי איש קשר בצוות. אין לשלוח בטופס פרטים מזהים או רפואיים של דיירים.</p></div>
+      <EntryList items={services} />
+    </section>
+    <SectionHub section="professionals" />
+    {resources.length > 0 && (
+      <section class="topic-group" aria-labelledby="res">
+        <div><h2 id="res">דפים להדפסה לצוות</h2><p>חינם, בלי הרשמה. מתאימים לתלייה במשרד הצוות או לשיחת הכנה.</p></div>
+        <EntryList items={resources.map((r) => ({ href: resourceUrl(r.data.slug), title: r.data.title, text: r.data.description, status: r.data.status }))} />
+      </section>
+    )}
+  </div>
+  <div class="wrap narrow page-body">
+    <p><a class="line" href="/resources/">לכל ארגז הכלים <Icon name="arrow-left" /></a></p>
+    <ContactCta kind="institution" />
+  </div>
+</Base>

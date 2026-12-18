@@ -1,0 +1,92 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Emergency from '../../components/Emergency.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { getArticles, articleUrl, type Article } from '../../lib/articles';
+import { sections, categories } from '../../data/taxonomy';
+import { referenceById } from '../../data/references';
+import { articleLd, faqLd } from '../../lib/schema';
+import { heDate, isoDate } from '../../lib/format';
+import { isLive } from '../../lib/status';
+import { business } from '../../config/business';
+
+export async function getStaticPaths() {
+  const list = await getArticles();
+  return list.map(({ article, liveVersion }) => ({
+    params: { section: article.data.section, slug: article.data.slug },
+    props: { article, liveVersion, all: list.map((x) => x.article) },
+  }));
+}
+interface Props { article: Article; liveVersion?: Article; all: Article[] }
+const { article, liveVersion, all } = Astro.props;
+const d = article.data;
+const { Content } = await render(article);
+const section = sections[d.section];
+const url = new URL(articleUrl(d), Astro.site).href;
+const bySlug = new Map(all.map((a) => [a.data.slug, a]));
+const related = d.related.map((s) => bySlug.get(s)).filter((a): a is Article => Boolean(a));
+// Fill up to three related links from the same category, so no article is a dead end.
+for (const a of all) {
+  if (related.length >= 3) break;
+  if (a.data.slug !== d.slug && a.data.category === d.category && !related.includes(a)) related.push(a);
+}
+const refs = d.references.map(referenceById);
+const crumbs = [{ name: section.label, href: section.path }, { name: d.title }];
+const live = isLive(d.status);
+const jsonLd = [
+  articleLd(Astro.site!, { title: d.title, description: d.description, url, published: d.published, updated: d.updated, reviewedBy: d.reviewedBy, reviewedOn: d.reviewedOn }),
+  // FAQPage markup only for live articles with real questions and answers on the page.
+  ...(live && d.faq.length ? [faqLd(d.faq)] : []),
+];
+const author = business.clinician.name ? `${business.clinician.name}, ${business.clinician.title}` : `צוות ${business.name}`;
+---
+<Base
+  title={d.seoTitle ?? d.title}
+  description={d.description}
+  status={d.status}
+  pendingNote={liveVersion ? 'זוהי גרסה מורחבת. באתר החי מוצגת עדיין הגרסה הקודמת.' : undefined}
+  crumbs={crumbs}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <article class="reading">
+    <PageHead title={d.title} deck={d.deck} crumbs={crumbs} art={d.art} label={categories[d.category]}>
+      <p class="byline">
+        <span>מאת <b>{author}</b></span>
+        {d.reviewedBy && d.reviewedOn && <span>נבדק מקצועית על ידי <b>{d.reviewedBy}</b> · <time datetime={isoDate(d.reviewedOn)}>{heDate(d.reviewedOn)}</time></span>}
+        <span>עדכון אחרון · <time datetime={isoDate(d.updated)}>{heDate(d.updated)}</time></span>
+      </p>
+    </PageHead>
+    <div class="wrap narrow">
+      {d.answer && <p class="answer">{d.answer}</p>}
+      <Content />
+      <Emergency />
+      {d.faq.length > 0 && (
+        <section class="article-faq" aria-labelledby="article-faq">
+          <h2 id="article-faq">שאלות נפוצות</h2>
+          
+            {d.faq.map((f) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+        </section>
+      )}
+      {refs.length > 0 && (
+        <details>
+          <summary>מקורות מקצועיים</summary>
+          {refs.map((r) => <div><a href={r.url} rel="noopener">{r.label}</a></div>)}
+        </details>
+      )}
+      <p class="disclaimer"><small>המידע באתר הוא כללי ואינו מחליף הערכה אישית, אבחון או טיפול רפואי. אין לשנות מזון, נוזלים, תרופות או תנוחה בלי הנחיה של הצוות המטפל.</small></p>
+      <ShareBar title={d.title} url={url} summary={d.social?.summary} />
+      {related.length > 0 && (
+        <nav class="related" aria-labelledby="related-title">
+          <h2 id="related-title">לקריאה נוספת</h2>
+          {related.map((a) => <a href={articleUrl(a.data)}>{a.data.title} <Icon name="arrow-left" size={22} /></a>)}
+        </nav>
+      )}
+      <ContactCta kind={d.cta} />
+    </div>
+  </article>
+</Base>

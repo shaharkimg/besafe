@@ -1,0 +1,20 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+import Icon from './Icon.astro';
+import { steps } from '../data/process';
+interface Props { id?: string; link?: boolean }
+const { id = 'visit', link = true } = Astro.props;
+---
+<section class="wrap split process" id={id}>
+  <div>
+    <p class="label">הערכה צעד אחר צעד</p>
+    <h2>מה כוללת הערכת בליעה?</h2>
+    <p>המפגש מתחיל עם האדם עצמו. בהסכמתו נתייעץ גם עם מי שמכיר את הארוחות שלו, ונבחן יחד איזו תמיכה מתאימה לו ביום־יום.</p>
+    {link && <a class="line" href="/services/swallowing-assessment/">עוד על הערכת הבליעה <Icon name="arrow-left" /></a>}
+    <Image class="visit-photo" src={img('hero-visit')} widths={[640, 1000, 1672]} sizes="(max-width: 760px) 90vw, 40vw" loading="lazy" alt="שיחה עם הצוות, לצד כוס המים וכלי האוכל המוכרים" />
+  </div>
+  <ol class="steps">
+    {steps.map(([t, d]) => <li><h3>{t}</h3>{d}</li>)}
+  </ol>
+</section>

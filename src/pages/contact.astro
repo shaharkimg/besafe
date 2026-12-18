@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import ContactForm from '../components/ContactForm.astro';
+import Emergency from '../components/Emergency.astro';
+import { business } from '../config/business';
+const crumbs = [{ name: 'יצירת קשר' }];
+---
+<Base
+  title="יצירת קשר ותיאום הערכת בליעה"
+  description="לתיאום הערכת בליעה בבית או במסגרת, או לשיחת התייעצות. פנייה פרטית או מטעם מסגרת טיפולית."
+  crumbs={crumbs}
+>
+  <PageHead title="בואו נברר יחד" deck="אפשר לפנות לתיאום הערכה בבית או במסגרת, או לשיחת התייעצות." crumbs={crumbs} />
+  <section id="contact" class="deep">
+    <div class="wrap split">
+    <div>
+      <p>בפנייה פרטית, השאירו שם וטלפון ונחזור אליכם. מטעם מסגרת, השאירו פרטים של איש הקשר בצוות בלבד.</p>
+      <p>אין צורך לכתוב פרטים רפואיים בטופס. נשמע עליהם בשיחה.</p>
+      {business.hours && <p>שעות מענה: {business.hours}</p>}
+      <Emergency />
+    </div>
+    <ContactForm />
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,84 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { allPages } from '../lib/pages';
+import { statusLabel, isLive } from '../lib/status';
+import { showDrafts } from '../lib/env';
+import { business } from '../config/business';
+import { faq } from '../data/faq';
+import { myths } from '../data/myths';
+import { stories } from '../data/stories';
+import { phases } from '../data/anatomy';
+import { heDate } from '../lib/format';
+
+/** Review dashboard for the clinician. Built only in preview builds, never in production. */
+export function getStaticPaths() {
+  return showDrafts ? [{ params: { review: 'review' } }] : [];
+}
+const pages = await allPages();
+const pending = pages.filter((p) => !isLive(p.status));
+const items = [
+  ...myths.filter((m) => !isLive(m.status)).map((m) => ({ where: 'src/data/myths.ts', text: m.text, status: m.status, link: '/tools/myths-and-facts/' })),
+  ...stories.filter((s) => !isLive(s.status)).map((s) => ({ where: 'src/data/stories.ts', text: s.title, status: s.status, link: '/tools/mealtime-scenarios/' })),
+  ...phases.filter((p) => !isLive(p.status)).map((p) => ({ where: 'src/data/anatomy.ts', text: p.name, status: p.status, link: '/tools/swallowing-anatomy/' })),
+];
+const c = business.clinician;
+const missing = [
+  [!business.phone, 'טלפון לחיוג (business.phone)'],
+  [!business.whatsapp, 'מספר וואטסאפ (business.whatsapp)'],
+  [!business.email, 'כתובת דוא״ל ציבורית (business.email)'],
+  [!business.serviceAreas.length, 'אזורי שירות מאושרים (business.serviceAreas)'],
+  [!business.hours, 'שעות מענה (business.hours)'],
+  [!c.name, 'שם הקלינאית (clinician.name)'],
+  [!c.licenseNumber, 'מספר רישיון משרד הבריאות (clinician.licenseNumber)'],
+  [!c.education.length, 'השכלה (clinician.education)'],
+  [!c.experience.length, 'ניסיון קליני (clinician.experience)'],
+  [!c.training.length, 'הכשרות (clinician.training)'],
+  [!c.photo, 'צילום אמיתי של הקלינאית (clinician.photo)'],
+  ...Object.entries(business.practical).map(([k, v]) => [!v, `תשובה לשאלה מעשית (practical.${k})`] as [boolean, string]),
+].filter(([m]) => m).map(([, label]) => label);
+const unanswered = faq.filter((f) => !f.a);
+---
+<Base title="תוכן לבדיקה" description="רשימת התוכן שממתין לבדיקה מקצועית." noindex status="published">
+  <PageHead title="תוכן לבדיקה מקצועית" deck="הדף הזה קיים רק בגרסת התצוגה המקדימה. באתר החי הוא לא נבנה." crumbs={[{ name: 'תוכן לבדיקה' }]} />
+  <div class="wrap page-body review">
+    <section>
+      <h2>איך מאשרים?</h2>
+      <ol>
+        <li>קוראים את הדף בגרסת התצוגה המקדימה (הקישורים בטבלה).</li>
+        <li>הערות ותיקונים: כותבים אותם לצוות האתר, או עורכים ישירות את הקובץ.</li>
+        <li>לאישור: בקובץ התוכן משנים את <code>status</code> ל-<code>approved</code>, ומוסיפים <code>reviewedBy</code> ו-<code>reviewedOn</code>. בגרסה מורחבת של מאמר קיים, מוחקים את הקובץ הישן.</li>
+        <li>בפרסום הבא לאתר החי, רק תוכן במצב <code>approved</code>, <code>published</code> או <code>needs-update</code> ייבנה ויופיע במנועי החיפוש.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>דפים ממתינים ({pending.length})</h2>
+      <table>
+        <thead><tr><th>דף</th><th>סוג</th><th>מצב</th><th>עדכון</th><th>הערות לבודקת</th></tr></thead>
+        <tbody>
+          {pending.map((p) => (
+            <tr><td><a href={p.path}>{p.title}</a></td><td>{p.kind}</td><td><span class:list={['st', p.status]}>{statusLabel[p.status]}</span></td><td>{p.updated ? heDate(p.updated) : ''}</td><td>{p.notes}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+    <section>
+      <h2>פריטים בתוך דפים ({items.length})</h2>
+      <table>
+        <thead><tr><th>פריט</th><th>קובץ</th><th>מצב</th></tr></thead>
+        <tbody>{items.map((i) => <tr><td><a href={i.link}>{i.text}</a></td><td><code>{i.where}</code></td><td><span class:list={['st', i.status]}>{statusLabel[i.status]}</span></td></tr>)}</tbody>
+      </table>
+    </section>
+    <section>
+      <h2>תוכן שפורסם וטרם נבדק מקצועית</h2>
+      <p>התוכן המקורי של האתר מופיע באתר החי, אך האתר הקודם ציין שהוא ממתין לבדיקת קלינאית. לאחר בדיקה, ממלאים <code>reviewedBy</code> ו-<code>reviewedOn</code> בכל מאמר.</p>
+      <ul>{pages.filter((p) => isLive(p.status) && p.notes).map((p) => <li><a href={p.path}>{p.title}</a></li>)}</ul>
+    </section>
+    <section>
+      <h2>פרטים עסקיים חסרים ({missing.length})</h2>
+      <p>ממלאים ב-<code>src/config/business.ts</code>. כל עוד שדה ריק, הוא פשוט לא מוצג באתר.</p>
+      <ul>{missing.map((m) => <li>{m}</li>)}</ul>
+      {unanswered.length > 0 && <><h3>שאלות נפוצות ללא תשובה (מוסתרות באתר)</h3><ul>{unanswered.map((f) => <li>{f.q}</li>)}</ul></>}
+    </section>
+  </div>
+</Base>

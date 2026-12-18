@@ -1,0 +1,99 @@
+---
+/**
+ * Mealtime observation journal. Entries are kept only in this browser
+ * (localStorage key "bis-journal"); nothing is sent anywhere. Printable.
+ */
+const signs = [
+  ['cough', 'שיעול בזמן האכילה או השתייה, או מיד אחריהן'],
+  ['voice', 'קול שנשמע רטוב או מגרגר אחרי שתייה'],
+  ['long', 'הארוחה נמשכה יותר מהרגיל'],
+  ['left', 'נשאר הרבה אוכל בצלחת'],
+  ['tired', 'עייפות במהלך הארוחה'],
+  ['mouth', 'אוכל נשאר בפה אחרי הבליעה'],
+  ['avoid', 'הימנעות ממאכל או ממשקה מסוים'],
+  ['help', 'נדרשה עזרה רבה מהרגיל'],
+] as const;
+---
+<form class="journal no-print" id="journal" novalidate>
+  <p>אל תכתבו כאן שם מלא או פרטים מזהים. היומן נשמר רק בדפדפן הזה, במכשיר הזה, ואינו נשלח לשום מקום.</p>
+  <fieldset>
+    <legend>הארוחה</legend>
+    <label>תאריך<input type="date" name="date" required /></label>
+    <label>ארוחה
+      <select name="meal">
+        <option>בוקר</option><option>צהריים</option><option>ערב</option><option>ביניים</option>
+      </select>
+    </label>
+    <label>משך הארוחה בדקות (בערך)<input type="number" name="minutes" min="1" max="240" inputmode="numeric" /></label>
+  </fieldset>
+  <fieldset class="checks">
+    <legend>מה ראיתם?</legend>
+    {signs.map(([v, t]) => <label><input type="checkbox" name="signs" value={v} /> {t}</label>)}
+  </fieldset>
+  <label>הערות (לא חובה)<textarea name="notes" rows="3" maxlength="400" placeholder="למשל: מה נאכל, מה עזר, איך הרגיש האדם"></textarea></label>
+  <div class="actions">
+    <button type="submit" class="btn">הוספה ליומן</button>
+    <span role="status" class="form-status"></span>
+  </div>
+</form>
+<div class="journal-entries">
+  <h2>הרישומים ביומן</h2>
+  <p class="empty">עדיין אין רישומים.</p>
+  <table hidden>
+    <caption class="sr-only">רישומי היומן, מהחדש לישן</caption>
+    <thead><tr><th scope="col">תאריך</th><th scope="col">ארוחה</th><th scope="col">דקות</th><th scope="col">מה ראיתם</th><th scope="col">הערות</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div class="actions no-print">
+    <button type="button" class="btn outline" id="journal-print">הדפסה או שמירה כ-PDF</button>
+    <button type="button" class="btn outline" id="journal-clear">מחיקת כל היומן</button>
+  </div>
+  <p><small>היומן אינו כלי אבחון. הוא עוזר לתאר לצוות המטפל מה ראיתם. אם משהו מדאיג אתכם, אל תחכו: פנו לרופא.</small></p>
+</div>
+<script define:vars={{ labels: Object.fromEntries(signs) }}>
+  const KEY = 'bis-journal';
+  const form = document.getElementById('journal');
+  const table = document.querySelector('.journal-entries table');
+  const tbody = table.querySelector('tbody');
+  const empty = document.querySelector('.journal-entries .empty');
+  const status = form.querySelector('.form-status');
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; } };
+  const save = (list) => localStorage.setItem(KEY, JSON.stringify(list));
+  const cell = (text) => { const td = document.createElement('td'); td.textContent = text; return td; };
+  function draw() {
+    const list = load();
+    tbody.replaceChildren(...list.map((e) => {
+      const tr = document.createElement('tr');
+      tr.append(cell(e.date.split('-').reverse().join('.')), cell(e.meal), cell(e.minutes || ''), cell(e.signs.map((s) => labels[s]).join('; ')), cell(e.notes));
+      return tr;
+    }));
+    table.hidden = !list.length;
+    empty.hidden = !!list.length;
+  }
+  form.date.valueAsDate = new Date();
+  form.onsubmit = (ev) => {
+    ev.preventDefault();
+    if (!form.date.value) { status.textContent = 'נא לבחור תאריך.'; form.date.focus(); return; }
+    const entry = {
+      date: form.date.value,
+      meal: form.meal.value,
+      minutes: form.minutes.value,
+      signs: [...form.querySelectorAll('input[name=signs]:checked')].map((c) => c.value),
+      notes: form.notes.value.trim(),
+    };
+    save([entry, ...load()].sort((a, b) => b.date.localeCompare(a.date)));
+    form.reset();
+    form.date.valueAsDate = new Date();
+    draw();
+    status.textContent = 'הרישום נשמר במכשיר הזה.';
+  };
+  document.getElementById('journal-print').onclick = () => {
+    document.body.classList.add('print-journal');
+    print();
+    document.body.classList.remove('print-journal');
+  };
+  document.getElementById('journal-clear').onclick = () => {
+    if (confirm('למחוק את כל הרישומים ביומן? אי אפשר לשחזר אותם.')) { localStorage.removeItem(KEY); draw(); status.textContent = 'היומן נמחק.'; }
+  };
+  draw();
+</script>

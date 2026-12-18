@@ -1,0 +1,17 @@
+---
+import Icon from './Icon.astro';
+/** Context-specific invitation to get in touch, placed at the end of content pages. */
+interface Props { kind?: 'private' | 'institution' | 'family' | 'general' | 'resource' }
+const { kind = 'general' } = Astro.props;
+const copy = {
+  general: ['אם זיהיתם שינוי בתפקודי האכילה או הבליעה, אפשר להתייעץ עם קלינאית תקשורת ולברר אם יש צורך בהערכה מקצועית.', 'לשיחת התייעצות', '/contact/?topic=consult'],
+  private: ['רוצים לברר אם הערכת בליעה מתאימה לכם או לאדם קרוב? נתחיל בשיחה קצרה.', 'לתיאום הערכת בליעה', '/contact/?topic=home'],
+  family: ['מודאגים מהארוחות של אדם קרוב? אפשר לפנות להתייעצות, גם לפני שברור מה בדיוק השתנה.', 'לפנייה על בן משפחה', '/contact/?topic=family'],
+  institution: ['מלווים דיירים או מטופלים במסגרת? אפשר לתאם הערכת בליעה במסגרת או שיחת התייעצות לצוות.', 'לפנייה מטעם מסגרת', '/services/institutional-assessment/#contact'],
+  resource: ['מעוניינים בהדרכה מקצועית לצוות המסגרת שלכם?', 'לפרטים על הדרכת צוותים', '/services/institutional-assessment/#contact'],
+}[kind];
+---
+<div class="cta-band">
+  <p>{copy[0]}</p>
+  <a class="btn" href={copy[2]} data-track={`cta-${kind}`}>{copy[1]} <Icon name="arrow-left" size={20} /></a>
+</div>

@@ -1,0 +1,42 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Journal from '../../components/tools/Journal.astro';
+import IddsiGuide from '../../components/tools/IddsiGuide.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { toolBySlug } from '../../data/tools';
+import { iddsiReviewNotes } from '../../data/iddsi';
+import { isVisible } from '../../lib/status';
+/** Tools that wait for the clinician's review: built only where their status allows. */
+export function getStaticPaths() {
+  return ['mealtime-journal', 'iddsi-guide'].filter((s) => isVisible(toolBySlug(s).status)).map((tool) => ({ params: { tool } }));
+}
+const { tool } = Astro.params;
+const t = toolBySlug(tool);
+const pages = {
+  'mealtime-journal': {
+    h1: 'יומן תצפית בארוחות',
+    title: 'יומן תצפית בארוחות להדפסה',
+    deck: 'רושמים כמה ארוחות, מדפיסים ומביאים לשיחה עם הרופא, עם הצוות או עם קלינאית התקשורת.',
+    description: 'יומן פשוט לרישום מה ראיתם בארוחות: שיעול, שינוי בקול, ארוחות ארוכות. נשמר רק במכשיר שלכם, להדפסה או לשמירה כ-PDF.',
+    note: 'יש לאשר את רשימת הסימנים ואת נוסח ההנחיות ביומן.',
+  },
+  'iddsi-guide': {
+    h1: 'היכרות עם רמות IDDSI',
+    title: 'מה המספרים של IDDSI אומרים? מדריך היכרות',
+    deck: 'קיבלתם הנחיה עם מספר ושם באנגלית? כאן אפשר להבין מה הם מתארים.',
+    description: 'הסבר בעברית על שמות הרמות במסגרת IDDSI למשקאות ולמזון, כדי להבין הנחיה שקיבלתם. אינו כלי לבחירת מרקם.',
+    note: iddsiReviewNotes,
+  },
+}[tool]!;
+const crumbs = [{ name: 'כלים', href: '/tools/' }, { name: pages.h1 }];
+---
+<Base title={pages.title} description={pages.description} status={t.status} pendingNote={pages.note} crumbs={crumbs}>
+  <PageHead title={pages.h1} deck={pages.deck} crumbs={crumbs} />
+  <div class="wrap narrow page-body">
+    {tool === 'mealtime-journal' ? <Journal /> : <IddsiGuide />}
+    {tool === 'iddsi-guide' && <p><a class="line" href="/knowledge/iddsi-introduction/">עוד על IDDSI במרכז הידע <Icon name="arrow-left" /></a></p>}
+    <ContactCta kind="general" />
+  </div>
+</Base>

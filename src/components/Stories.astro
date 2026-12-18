@@ -1,0 +1,28 @@
+---
+import { Picture } from 'astro:assets';
+import { img } from '../lib/images';
+import { stories } from '../data/stories';
+import { isVisible, isLive } from '../lib/status';
+interface Props { heading?: string; label?: string }
+const { heading = 'מה השתנה בארוחה?', label = 'מההוסטל, מהמחלקה ומהבית' } = Astro.props;
+const list = stories.filter((s) => isVisible(s.status));
+---
+<section class="feature">
+  <div class="split stories">
+    <div>
+      <p class="label">{label}</p>
+      <h2>{heading}</h2>
+      <small>תרחישים להמחשה בלבד, שאינם סיפורי מטופלים אמיתיים.</small>
+      {list.map((s, i) => (
+        <details open={i === 0} name="stories">
+          <summary>{s.title}{!isLive(s.status) && <span class="draft-tag"> · ממתין לבדיקה</span>}</summary>
+          <p>{s.text}</p>
+        </details>
+      ))}
+    </div>
+    <picture>
+      <source media="(max-width:760px)" srcset={img('stories-mobile').src} />
+      <img loading="lazy" src={img('stories').src} width="1536" height="1024" alt="אב ובת ליד שולחן האוכל, האב אוחז בכוס מים" />
+    </picture>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { serviceLd } from '../../lib/schema';
+import { business } from '../../config/business';
+const crumbs = [{ name: 'שירותים', href: '/services/' }, { name: 'הערכת בליעה בבית' }];
+const description = 'הערכת בליעה בבית למבוגרים: למי זה מתאים, מה יתרונות הסביבה המוכרת, מתי צריך קודם בירור רפואי ואיך מתכוננים לביקור.';
+---
+<Base
+  title="הערכת בליעה בבית למבוגרים"
+  description={description}
+  crumbs={crumbs}
+  jsonLd={[serviceLd(Astro.site!, { name: 'הערכת בליעה בבית', description, url: new URL('/services/home-assessment/', Astro.site).href, audience: 'מבוגרים ובני משפחה' })]}
+>
+  <PageHead title="הערכת בליעה בבית" deck="הכיסא הקבוע, גובה השולחן וכלי האוכל המוכרים עוזרים להבין את השגרה האמיתית של הארוחות." crumbs={crumbs} art="setting-family" />
+  <div class="wrap narrow page-body">
+    <p class="answer">אפשר לבצע הערכת בליעה בבית כשהמצב הרפואי מאפשר זאת. בשיחה מקדימה מבררים אם נדרשת קודם בדיקה רפואית, ואם הביקור בבית מתאים.</p>
+    <h2>מה היתרון בביקור בבית?</h2>
+    <p>למי שגר בבית, ביקור בסביבה המוכרת עוזר להבין את השגרה ולהדריך את מי שמסייע בארוחה, תוך חיסכון בנסיעה כשזה מתאים. אפשר לראות את הכיסא, את השולחן ואת כלי האוכל שבהם משתמשים בפועל.</p>
+    <h2>מי יכול להשתתף?</h2>
+    <p>בהסכמת המטופל, אפשר לשתף אדם שמכיר את שגרת הארוחות ויכול להשתתף בהדרכה. אם האדם אינו נעזר בדיבור, כדאי שאמצעי התקשורת הרגיל שלו יהיה זמין.</p>
+    <h2>איך מתכוננים?</h2>
+    <p>כדאי לרכז מסמכים רפואיים, רשימת תרופות ושאלות. המשיכו לפי הנחיות הצוות המטפל ואל תנסו לעורר סימנים לקראת המפגש.</p>
+    <p><a class="line" href="/knowledge/preparing-for-home-swallowing-assessment/">רשימת הכנה לביקור בית <Icon name="arrow-left" /></a></p>
+    {business.serviceAreas.length > 0 && (
+      <>
+        <h2>אזורי שירות</h2>
+        <p>{business.serviceAreas.join(' · ')}</p>
+      </>
+    )}
+    <ContactCta kind="private" />
+  </div>
+</Base>

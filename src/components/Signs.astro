@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+import { signs } from '../data/signs';
+import { articleMap, articleUrl } from '../lib/articles';
+import Icon from './Icon.astro';
+interface Props { all?: boolean }
+const { all = false } = Astro.props;
+const map = await articleMap();
+---
+<section id="signs" class="cloth">
+  <div class="wrap">
+    <div class="row">
+      <div>
+        <h2>זה קורה גם אצלכם?</h2>
+        <p>בחרו רגע מוכר מהארוחה וגלו מה הוא עשוי לספר על הבליעה.</p>
+      </div>
+      {!all && (
+        <div class="controls" hidden>
+          <button type="button" aria-label="לסימנים הקודמים" aria-controls="collection"><Icon name="arrow-right" /></button>
+          <span class="numbers" aria-live="polite"></span>
+          <button type="button" aria-label="לסימנים הבאים" aria-controls="collection"><Icon name="arrow-left" /></button>
+        </div>
+      )}
+    </div>
+    <div id="collection" data-paged={String(!all)}>
+      {signs.map((s, i) => {
+        const a = s.article && map.get(s.article);
+        return (
+          <details name="symptoms">
+            <summary>
+              <Image src={img(s.img)} loading={i < 4 ? 'eager' : 'lazy'} alt="" width={190} height={190} />
+              <span>{s.name} <Icon name="plus" /></span>
+            </summary>
+            <p>{s.text}{a && <> <a href={articleUrl(a.data)}>להרחבה</a></>}</p>
+          </details>
+        );
+      })}
+    </div>
+    <small>סימן יחיד אינו מעיד בהכרח על הפרעת בליעה. בקושי בבליעה או בשיעול חוזר בארוחות פנו בהקדם לרופא.</small>
+  </div>
+</section>
+<script>
+  const box = document.querySelector<HTMLElement>('#collection');
+  const controls = document.querySelector<HTMLElement>('#signs .controls');
+  if (box && controls && box.dataset.paged === 'true') {
+    const items = [...box.querySelectorAll('details')];
+    const [prev, next] = controls.querySelectorAll('button');
+    const numbers = controls.querySelector('.numbers')!;
+    const pages = Math.ceil(items.length / 4);
+    let page = 0;
+    const go = (p: number) => {
+      page = (p + pages) % pages;
+      numbers.textContent = `${page + 1} מתוך ${pages}`;
+      items.forEach((d, i) => { d.hidden = Math.floor(i / 4) !== page; if (d.hidden) d.open = false; });
+    };
+    go(0);
+    controls.hidden = false;
+    prev.onclick = () => go(page - 1);
+    next.onclick = () => go(page + 1);
+    let x = 0, y = 0;
+    box.addEventListener('touchstart', (e) => { x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - x;
+      if (Math.abs(dx) > 60 && Math.abs(e.changedTouches[0].clientY - y) < 40) go(page + Math.sign(dx));
+    });
+  }
+</script>

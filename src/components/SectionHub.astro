@@ -1,0 +1,21 @@
+---
+import EntryList from './EntryList.astro';
+import { getArticles, articleUrl } from '../lib/articles';
+import { categories, type Section, type Category } from '../data/taxonomy';
+/** Articles of one section (or all sections), grouped by topic category. */
+interface Props { section?: Section; intro?: Partial<Record<Category, string>> }
+const { section, intro = {} } = Astro.props;
+const list = (await getArticles()).map((x) => x.article).filter((a) => !section || a.data.section === section);
+const groups = (Object.keys(categories) as Category[])
+  .map((c) => ({ c, items: list.filter((a) => a.data.category === c) }))
+  .filter((g) => g.items.length);
+---
+{groups.map(({ c, items }) => (
+  <section class="topic-group" id={c} aria-labelledby={`g-${c}`}>
+    <div>
+      <h2 id={`g-${c}`}>{categories[c]}</h2>
+      {intro[c] && <p>{intro[c]}</p>}
+    </div>
+    <EntryList items={items.map((a) => ({ href: articleUrl(a.data), title: a.data.title, text: a.data.deck, status: a.data.status }))} />
+  </section>
+))}

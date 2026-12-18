@@ -1,0 +1,83 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import ShareBar from '../../components/ShareBar.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { getResources, resourceUrl, type Resource } from '../../lib/resources';
+import { getArticles, articleUrl } from '../../lib/articles';
+import { referenceById } from '../../data/references';
+import { qrSvg } from '../../lib/qr';
+import { heDate, isoDate } from '../../lib/format';
+import { business } from '../../config/business';
+
+export async function getStaticPaths() {
+  return (await getResources()).map((r) => ({ params: { slug: r.data.slug }, props: { r } }));
+}
+interface Props { r: Resource }
+const { r } = Astro.props;
+const d = r.data;
+const { Content } = await render(r);
+const url = new URL(resourceUrl(d.slug), Astro.site).href;
+const qr = await qrSvg(url);
+const refs = d.references.map(referenceById);
+const articles = new Map((await getArticles()).map(({ article }) => [article.data.slug, article]));
+const related = d.related.map((s) => articles.get(s)).filter((a) => a);
+const crumbs = [{ name: 'ארגז הכלים', href: '/resources/' }, { name: d.title }];
+---
+<Base title={d.title} description={d.description} status={d.status} pendingNote={d.reviewNotes} crumbs={crumbs} bodyClass="print-sheet-page">
+  <PageHead title={d.title} deck={d.description} crumbs={crumbs} art={d.art} label="ארגז הכלים לאכילה ולבליעה" />
+  <div class="wrap narrow page-body">
+    <div class="no-print">
+      <p>{d.purpose}</p>
+      <div class="actions">
+        <button type="button" class="btn" id="print-sheet"><Icon name="printer" size={20} /> הדפסה או שמירה כ-PDF</button>
+      </div>
+      <p><small>חינם, בלי הרשמה. בחלון ההדפסה אפשר לבחור ״שמירה כ-PDF״.</small></p>
+    </div>
+    <article class:list={['sheet-doc', `${d.layout}-layout`]} aria-label="הדף להדפסה">
+      <header>
+        <div>
+          <p class="sheet-brand"><b>{business.name}</b> · {business.tagline}</p>
+          <h2>{d.title}</h2>
+        </div>
+        <div class="qr" role="img" aria-label="קוד QR לגרסה המקוונת של הדף" set:html={qr} />
+      </header>
+      <div class="sheet-body"><Content /></div>
+      <footer>
+        <p>{d.limitations}</p>
+        <p>
+          עדכון אחרון: <time datetime={isoDate(d.updated)}>{heDate(d.updated)}</time>
+          {d.reviewedBy && <> · נבדק מקצועית על ידי {d.reviewedBy}</>}
+        </p>
+        {refs.length > 0 && <p>מקורות: {[...new Set(refs.map((x) => x.publisher))].join(' · ')}. רשימה מלאה בגרסה המקוונת.</p>}
+        <p dir="ltr" class="sheet-url">{url.replace(/^https?:\/\//, '')}</p>
+        <p>במצב חירום חייגו 101.</p>
+      </footer>
+    </article>
+    <div class="no-print">
+      {refs.length > 0 && (
+        <details>
+          <summary>מקורות מקצועיים</summary>
+          {refs.map((x) => <div><a href={x.url} rel="noopener">{x.label}</a></div>)}
+        </details>
+      )}
+      <ShareBar title={d.title} url={url} summary={d.description} />
+      {related.length > 0 && (
+        <nav class="related" aria-labelledby="rel">
+          <h2 id="rel">לקריאה נוספת</h2>
+          {related.map((a) => <a href={articleUrl(a!.data)}>{a!.data.title} <Icon name="arrow-left" size={22} /></a>)}
+        </nav>
+      )}
+      <ContactCta kind={d.audiences.includes('institutions') ? 'resource' : 'general'} />
+    </div>
+  </div>
+</Base>
+<script>
+  document.getElementById('print-sheet')!.onclick = () => {
+    document.body.classList.add('print-sheet');
+    print();
+    document.body.classList.remove('print-sheet');
+  };
+</script>

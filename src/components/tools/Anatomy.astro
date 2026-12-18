@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../../lib/images';
+import { modes } from '../../data/anatomy';
+interface Props { heading?: string }
+const { heading = 'מה קורה כשבולעים?' } = Astro.props;
+---
+<section class="tint">
+  <div class="wrap split">
+    <div>
+      <p class="label">המחשה אינטראקטיבית</p>
+      <h2>{heading}</h2>
+      <p>בחרו מסלול ועקבו אחרי הנקודה הכתומה.</p>
+      <div class="actions">
+        {modes.map(([name], i) => <button type="button" class="mode" aria-pressed={String(i === 0)}>{name}</button>)}
+      </div>
+      <p id="explain" aria-live="polite">{modes[0][1]}</p>
+      <small>המחשה סכמטית של מסלול הביס בלבד. האיור אינו מדגים את תנועת הרקמות וממתין לבדיקה מקצועית.</small>
+      <slot />
+    </div>
+    <div class="anatomy">
+      <Image loading="lazy" src={img('anatomy')} width={1122} height={1402} widths={[480, 800, 1122]} sizes="(max-width: 760px) 70vw, 470px" alt="" />
+      <svg class="diagram" viewBox="-116 0 855 775" role="img" aria-label="חלל הפה משמאל. מאחורי קנה הנשימה נמצא הוושט. מסלול הבליעה התקין עובר אל הוושט.">
+        <g fill="none" stroke-linecap="round" stroke="#153048" stroke-width="2"><path d="M20 359H136M-5 528H192L251 511M0 642H253M317 664H622M306 390L439 300H601"></path></g>
+        <g text-anchor="middle" fill="#112944" font-size="32" font-weight="600"><text x="-34" y="342">חלל הפה</text><text x="-15" y="510">מיתרי הקול</text><text x="-8" y="624">קנה הנשימה</text><text x="640" y="650">ושט</text><text x="639" y="286">לוע</text></g>
+        <path id="route" fill="none" stroke="#b3520c" stroke-dasharray="6 8" stroke-linecap="round" stroke-width="5"></path>
+        <circle id="bite" r="10" fill="#ea7e0e" stroke="white" stroke-width="3"></circle>
+      </svg>
+    </div>
+  </div>
+</section>
+<script is:inline type="application/json" id="mode-data" set:html={JSON.stringify(modes)}></script>
+<script>
+  const route = document.querySelector<SVGPathElement>('#route');
+  const bite = document.querySelector('#bite');
+  if (route && bite) {
+    const buttons = document.querySelectorAll<HTMLButtonElement>('.mode');
+    const modes: [string, string][] = JSON.parse(document.querySelector('#mode-data')!.textContent!);
+    const ends = ['C308 427 315 488 311 524S313 675 323 730', 'Q303 423 281 452L264 487', 'Q303 423 281 452Q258 500 261 560L276 732'];
+    let frame = 0;
+    const play = (i: number) => {
+      cancelAnimationFrame(frame);
+      route.setAttribute('d', 'M112 351 Q220 292 273 378 Q288 394 291 405 ' + ends[Math.min(i, 2)]);
+      const start = performance.now();
+      const step = (t: number) => {
+        const still = matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.classList.contains('reduce');
+        const p = still ? 1 : Math.min(1, (t - start) / 2200);
+        const pt = route.getPointAtLength(route.getTotalLength() * p);
+        bite.setAttribute('transform', `translate(${pt.x} ${pt.y})`);
+        if (p < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    buttons.forEach((b, i) =>
+      b.addEventListener('click', () => {
+        buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        document.querySelector('#explain')!.textContent = modes[i][1];
+        play(i);
+      }),
+    );
+    play(0);
+    new IntersectionObserver(([e], o) => {
+      if (e.isIntersecting) { play([...buttons].findIndex((b) => b.getAttribute('aria-pressed') === 'true')); o.disconnect(); }
+    }).observe(route.closest('svg')!);
+  }
+</script>

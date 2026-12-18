@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHead from '../components/PageHead.astro';
+import { references } from '../data/references';
+const crumbs = [{ name: 'מרכז הידע', href: '/knowledge/' }, { name: 'מקורות מקצועיים' }];
+---
+<Base title="מקורות מקצועיים" description="המקורות המקצועיים שעליהם נשען התוכן באתר ביס-סייף, ומה כל מקור תומך בו." crumbs={crumbs}>
+  <PageHead title="מקורות מקצועיים" deck="התוכן באתר נשען על מקורות מקצועיים מוכרים. ליד כל מקור מצוין מה הוא תומך בו." crumbs={crumbs} />
+  <div class="wrap narrow page-body">
+    <ul>
+      {references.map((r) => <li><a href={r.url} rel="noopener">{r.label}</a><br /><small>{r.publisher} · {r.supports}</small></li>)}
+    </ul>
+    <p>המידע באתר הוא כללי ואינו מחליף הערכה אישית, אבחון או טיפול רפואי.</p>
+  </div>
+</Base>

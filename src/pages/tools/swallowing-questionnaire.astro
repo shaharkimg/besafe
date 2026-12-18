@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Questionnaire from '../../components/tools/Questionnaire.astro';
+import Emergency from '../../components/Emergency.astro';
+import ShareBar from '../../components/ShareBar.astro';
+const crumbs = [{ name: 'כלים', href: '/tools/' }, { name: 'שאלון מודעות' }];
+---
+<Base
+  title="איך אדע אם כדאי לפנות להערכת בליעה? שאלון מודעות"
+  description="שאלון קצר לעצמכם, לבן משפחה או לאדם שאתם מלווים במסגרת. בלי ציון, בלי אבחנה ובלי הרשמה. התשובות אינן נשמרות או נשלחות."
+  crumbs={crumbs}
+>
+  <PageHead title="איך אדע אם כדאי לפנות להערכה?" deck="שש שאלות שעוזרות לסדר את מה שכבר ידוע לכם, לפני שיחה עם רופא או עם קלינאית תקשורת." crumbs={crumbs} />
+  <section id="quiz" class="deep">
+    <div class="wrap split">
+      <div>
+        <h2>לפני שמתחילים</h2>
+        <p>ענו עבור עצמכם, בן משפחה או אדם שאתם מלווים במסגרת. הסתמכו על מה שכבר ידוע לכם. אם משהו אינו ברור, בחרו ״לא בטוחים״. אין לנסות לאכול או לשתות לצורך המענה. זהו שאלון מודעות בלבד, ללא תוקף אבחוני. התשובות אינן נשמרות או נשלחות.</p>
+        <Emergency />
+      </div>
+      <Questionnaire />
+    </div>
+  </section>
+  <div class="wrap narrow page-body">
+    <ShareBar title="איך אדע אם כדאי לפנות להערכת בליעה?" url={new URL('/tools/swallowing-questionnaire/', Astro.site).href} />
+  </div>
+</Base>

@@ -1,0 +1,12 @@
+---
+import { statusLabel, type Status } from '../lib/status';
+interface Props { status: Status; note?: string }
+const { status, note } = Astro.props;
+---
+<div class="pending-banner" role="note">
+  <div class="wrap">
+    <strong>{statusLabel[status]}</strong>
+    <span>תוכן זה מוצג רק בגרסת התצוגה המקדימה ואינו מתפרסם באתר החי עד לאישור קלינאית התקשורת. {note}</span>
+    <a href="/review/">לרשימת התוכן לבדיקה</a>
+  </div>
+</div>

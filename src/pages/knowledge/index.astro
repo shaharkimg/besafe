@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import SectionHub from '../../components/SectionHub.astro';
+import EntryList from '../../components/EntryList.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { glossaryStatus } from '../../data/glossary';
+import { isVisible } from '../../lib/status';
+const crumbs = [{ name: 'מרכז הידע' }];
+const extras = [
+  ...(isVisible(glossaryStatus) ? [{ href: '/knowledge/glossary/', title: 'מילון מונחים בעברית ובאנגלית', text: 'דיספגיה, אספירציה, IDDSI ועוד, בשפה פשוטה.', status: glossaryStatus }] : []),
+  { href: '/tools/', title: 'כלים אינטראקטיביים', text: 'שאלון מודעות, מסלול הבליעה, מיתוסים ועובדות ותרחישים מהשטח.' },
+  { href: '/resources/', title: 'ארגז הכלים לאכילה ולבליעה', text: 'דפים להדפסה ולשיתוף, למשפחות ולצוותים.' },
+  { href: '/sources/', title: 'מקורות מקצועיים', text: 'המקורות שעליהם נשען התוכן באתר.' },
+];
+---
+<Base
+  title="מרכז הידע על בליעה ואכילה במבוגרים"
+  description="מאמרים בעברית על קשיי בליעה במבוגרים: סימנים, אספירציה, הזדקנות, מצבים נוירולוגיים, הערכה ובדיקות, מרקמים וסביבת הארוחה."
+  crumbs={crumbs}
+>
+  <PageHead title="מרכז הידע" deck="מידע מקצועי בשפה פשוטה, למבוגרים, למשפחות ולצוותים. כל מאמר מתחיל בתשובה קצרה ומפנה למקורות." crumbs={crumbs} art="art-notes" />
+  <div class="wrap">
+    <SectionHub />
+    <section class="topic-group" aria-labelledby="more">
+      <div><h2 id="more">עוד במרכז הידע</h2></div>
+      <EntryList items={extras} />
+    </section>
+  </div>
+  <div class="wrap narrow page-body">
+    <ContactCta kind="general" />
+  </div>
+</Base>

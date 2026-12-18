@@ -1,0 +1,11 @@
+---
+/** Visible breadcrumb trail. The matching BreadcrumbList JSON-LD is emitted by the layout. */
+interface Props { items: { name: string; href?: string }[] }
+const { items } = Astro.props;
+---
+<nav class="crumb" aria-label="פירורי לחם">
+  <ol>
+    <li><a href="/">דף הבית</a></li>
+    {items.map((c) => <li>{c.href ? <a href={c.href}>{c.name}</a> : <span aria-current="page">{c.name}</span>}</li>)}
+  </ol>
+</nav>

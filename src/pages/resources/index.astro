@@ -1,0 +1,32 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import EntryList from '../../components/EntryList.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import { getResources, resourceUrl } from '../../lib/resources';
+import { audiences } from '../../data/taxonomy';
+const crumbs = [{ name: 'ארגז הכלים לאכילה ולבליעה' }];
+const list = await getResources();
+const groups = (['families', 'caregivers', 'institutions'] as const)
+  .map((a) => ({ a, items: list.filter((r) => r.data.audiences.includes(a)) }))
+  .filter((g) => g.items.length);
+---
+<Base
+  title="ארגז הכלים לאכילה ולבליעה: דפים להדפסה למשפחות ולצוותים"
+  description="דפים מעשיים להדפסה ולשיתוף: הכנה להערכת בליעה, תצפית בארוחות והעברת מידע בין משמרות. חינם, בלי הרשמה."
+  crumbs={crumbs}
+>
+  <PageHead title="ארגז הכלים לאכילה ולבליעה" deck="דפים מעשיים להכנה, לתצפית ולהעברת מידע. חינם, בלי הרשמה, להדפסה או לשיתוף בוואטסאפ." crumbs={crumbs} art="art-notes" />
+  <div class="wrap">
+    {groups.map(({ a, items }) => (
+      <section class="topic-group" aria-labelledby={`r-${a}`}>
+        <div><h2 id={`r-${a}`}>{audiences[a]}</h2></div>
+        <EntryList items={items.map((r) => ({ href: resourceUrl(r.data.slug), title: r.data.title, text: r.data.description, status: r.data.status }))} />
+      </section>
+    ))}
+  </div>
+  <div class="wrap narrow page-body">
+    <p><small>הדפים אינם כלי אבחוני ואינם מחליפים הערכה קלינית או את נהלי המסגרת. אין לרשום עליהם פרטים מזהים או רפואיים.</small></p>
+    <ContactCta kind="resource" />
+  </div>
+</Base>

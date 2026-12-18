@@ -1,0 +1,26 @@
+---
+import { drinks, foods } from '../../data/iddsi';
+const groups = [
+  ['drinks', 'משקאות', drinks],
+  ['foods', 'מזון', foods],
+] as const;
+---
+<div class="iddsi">
+  <aside>הדף הזה נועד לעזור להבין הנחיה שכבר קיבלתם מאיש מקצוע. הוא אינו כלי לבחירת מרקם. אל תשנו מזון או משקה בלי הנחיה אישית של הצוות המטפל: רמת המרקם המתאימה נקבעת רק אחרי הערכה.</aside>
+  {groups.map(([id, label, levels]) => (
+    <section aria-labelledby={`lv-${id}`}>
+      <h2 id={`lv-${id}`}>{label}</h2>
+      <div class="levels">
+        {levels.map((l) => (
+          <div class="level">
+            <span class="num" aria-hidden="true">{l.n}</span>
+            <div><b>{l.he}</b><span class="en" lang="en">Level {l.n} · {l.en}</span></div>
+            <p>{l.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+  <p><small lang="en" dir="ltr">The IDDSI Framework and descriptors are the work of the International Dysphagia Diet Standardisation Initiative (iddsi.org). Hebrew glosses on this page are unofficial.</small></p>
+  <p><small>השמות העבריים בדף הם תרגום חופשי ואינם תרגום רשמי של IDDSI. לפרטים המלאים ולשיטות הבדיקה הרשמיות: <a href="https://www.iddsi.org/standards/framework" rel="noopener">אתר IDDSI</a>.</small></p>
+</div>

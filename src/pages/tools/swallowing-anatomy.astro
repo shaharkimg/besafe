@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Anatomy from '../../components/tools/Anatomy.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+import { phases } from '../../data/anatomy';
+import { isVisible, isLive } from '../../lib/status';
+const crumbs = [{ name: 'כלים', href: '/tools/' }, { name: 'מסלול הבליעה' }];
+const shown = phases.filter((p) => isVisible(p.status));
+const pending = shown.some((p) => !isLive(p.status));
+---
+<Base
+  title="מה קורה כשבולעים? חדירה, אספירציה ואספירציה שקטה"
+  description="המחשה אינטראקטיבית של מסלול הביס מהפה לוושט, ומה ההבדל בין חדירה לגרון, אספירציה ואספירציה שקטה."
+  crumbs={crumbs}
+>
+  <PageHead title="מסלול הבליעה" deck="מה קורה בין הרגע שהביס בפה לרגע שהוא בוושט, ומה קורה כשהוא פונה לכיוון אחר." crumbs={crumbs} />
+  <Anatomy heading="ארבעה מסלולים" />
+  <div class="wrap narrow page-body">
+    {shown.length > 0 && (
+      <div class:list={{ 'pending-block': pending }}>
+        {pending && <span class="pending-tag">ממתין לבדיקה מקצועית · לא יופיע באתר החי עד לאישור</span>}
+        <h2>שלב אחרי שלב</h2>
+        <ol class="phases">
+          {shown.map((p) => <li><b>{p.name} <span lang="en" dir="ltr">({p.en})</span></b><p>{p.text}</p></li>)}
+        </ol>
+      </div>
+    )}
+    <p><a class="line" href="/knowledge/aspiration-and-silent-aspiration/">עוד על אספירציה ואספירציה שקטה <Icon name="arrow-left" /></a></p>
+    <ContactCta kind="general" />
+  </div>
+</Base>

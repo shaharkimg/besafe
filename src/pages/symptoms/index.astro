@@ -1,0 +1,29 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHead from '../../components/PageHead.astro';
+import Signs from '../../components/Signs.astro';
+import SectionHub from '../../components/SectionHub.astro';
+import Emergency from '../../components/Emergency.astro';
+import ContactCta from '../../components/ContactCta.astro';
+import Icon from '../../components/Icon.astro';
+const crumbs = [{ name: 'סימנים לקושי בבליעה' }];
+---
+<Base
+  title="סימנים לקושי בבליעה אצל מבוגרים: מתי כדאי לברר?"
+  description="שיעול בזמן אכילה, קול רטוב, ארוחות שמתארכות או ירידה במשקל. סימנים שכדאי להכיר אצל מבוגרים, ומתי לפנות לבירור או לעזרה דחופה."
+  crumbs={crumbs}
+>
+  <PageHead title="סימנים לקושי בבליעה" deck="שינויים קטנים בארוחה יכולים לספר משהו. כאן תמצאו סימנים שכדאי להכיר, ומה עושים כשמבחינים בהם." crumbs={crumbs} art="sym-cough" />
+  <div class="wrap narrow page-body">
+    <p>קושי בבליעה (דיספגיה) לא תמיד נראה כמו חנק. לפעמים הוא מופיע כשיעול חוזר, קול שנשמע רטוב אחרי שתייה, ארוחה שנמשכת הרבה יותר מבעבר או הימנעות ממאכלים שהאדם אהב. סימן בודד אינו אבחנה, אבל דפוס שחוזר מצדיק שיחה עם הרופא או עם קלינאית תקשורת.</p>
+    <Emergency />
+  </div>
+  <Signs all />
+  <div class="wrap">
+    <SectionHub section="symptoms" />
+  </div>
+  <div class="wrap narrow page-body">
+    <p><a class="line" href="/tools/swallowing-questionnaire/">לשאלון המודעות: איך אדע אם כדאי לפנות להערכה? <Icon name="arrow-left" /></a></p>
+    <ContactCta kind="general" />
+  </div>
+</Base>
