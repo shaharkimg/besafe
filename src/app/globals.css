@@ -263,3 +263,12 @@ p { text-wrap: pretty; }
   .print-only { display: block !important; }
 }
 .print-only { display: none; }
+
+/* Hero entrance: transform only, text is visible from the first paint */
+@keyframes hero-rise {
+  from { transform: translateY(14px); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-rise { animation: hero-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
