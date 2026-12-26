@@ -28,7 +28,7 @@ export type Article = ArticleMeta & { html: string; headings: { id: string; text
 
 function readingMinutes(text: string) {
   const words = text.split(/\s+/).filter(Boolean).length;
-  return Math.max(2, Math.round(words / 170));
+  return Math.max(2, Math.round(words / 140));
 }
 
 function parse(file: string): { meta: ArticleMeta; body: string } {

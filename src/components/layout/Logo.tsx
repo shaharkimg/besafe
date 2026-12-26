@@ -4,7 +4,7 @@ import { site } from "@/content/site";
 /** Simple geometric mark: a calm arc inside a circle (the path of a swallow). */
 export function Logo() {
   return (
-    <Link href="/" className="group inline-flex items-center gap-3" aria-label={`${site.brandName}, לעמוד הבית`}>
+    <Link href="/" className="group inline-flex items-center gap-3">
       <svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true" className="shrink-0">
         <circle cx="20" cy="20" r="19" fill="var(--sage-tint)" />
         <path
@@ -17,8 +17,8 @@ export function Logo() {
         <circle cx="13" cy="11" r="2.6" fill="var(--sage-deep)" />
       </svg>
       <span className="leading-tight">
-        <span className="block font-display text-[1.35rem] font-semibold text-ink">{site.brandName}</span>
-        <span className="block text-[0.82rem] font-semibold text-ink-soft">{site.brandTagline}</span>
+        <span className="block whitespace-nowrap font-display text-[1.35rem] font-semibold text-ink">{site.brandName}</span>
+        <span className="hidden text-[0.82rem] font-semibold text-ink-soft sm:block">{site.brandTagline}</span>
       </span>
     </Link>
   );

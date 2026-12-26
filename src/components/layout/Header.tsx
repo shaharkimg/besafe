@@ -56,9 +56,11 @@ export function Header() {
           <div className="hidden sm:block">
             <A11yMenu />
           </div>
-          <Link href={cta.schedule.href} className={buttonClass("primary", "hidden !min-h-[2.75rem] !px-5 !text-[0.98rem] md:inline-flex")}>
-            {cta.schedule.label}
-          </Link>
+          <div className="hidden md:block">
+            <Link href={cta.schedule.href} className={buttonClass("primary", "!min-h-[2.75rem] !px-5 !text-[0.98rem]")}>
+              {cta.schedule.label}
+            </Link>
+          </div>
           <button
             type="button"
             className="inline-flex size-12 items-center justify-center rounded-full border border-line xl:hidden"

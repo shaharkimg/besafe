@@ -5,7 +5,7 @@ import { SourceRefs } from "@/components/ui/SourceRefs";
 export function AssessmentComparison() {
   return (
     <div>
-      <div className="overflow-x-auto rounded-[var(--radius-panel)] border border-line bg-surface">
+      <div tabIndex={0} role="region" aria-label="טבלת השוואה בין סוגי הערכות, ניתן לגלול לצדדים" className="overflow-x-auto rounded-[var(--radius-panel)] border border-line bg-surface">
         <table className="w-full min-w-[44rem] border-collapse text-start">
           <caption className="sr-only">השוואה בין הערכה קלינית לבין בדיקות FEES ו-VFSS</caption>
           <thead>

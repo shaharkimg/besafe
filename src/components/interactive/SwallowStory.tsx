@@ -463,7 +463,7 @@ export function SwallowStory() {
                   ? s.tone === "issue"
                     ? "border-alert/40 bg-surface"
                     : "border-accent/40 bg-surface"
-                  : "border-line bg-transparent opacity-60"
+                  : "border-line bg-transparent opacity-[0.88]"
               }`}
             >
               <p className={`mb-2 text-[0.95rem] font-bold ${s.tone === "issue" ? "text-alert" : "text-accent"}`}>
