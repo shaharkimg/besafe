@@ -71,7 +71,7 @@ export default function HomePage() {
       </section>
 
       {/* 3. How swallowing works */}
-      <section aria-labelledby="story-title" className="border-y border-line bg-bg pt-20 sm:pt-28">
+      <section id="swallow" aria-labelledby="story-title" className="border-y border-line bg-bg pt-20 sm:pt-28">
         <Container>
           <SectionHeading
             id="story-title"
