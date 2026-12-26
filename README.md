@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# בליעה בטוחה: אתר להערכות בליעה למבוגרים בבית
 
-## Getting Started
+אתר מידע ושירות לקלינאית תקשורת שמבצעת הערכות בליעה קליניות למבוגרים, כולל בבית המטופל.
+נבנה ב-Next.js 16 (App Router), TypeScript, Tailwind CSS v4 ו-Motion. מוכן לפריסה ב-Vercel.
 
-First, run the development server:
+> **לפני עלייה לאוויר:** יש לעבור על [MISSING_DETAILS.md](./MISSING_DETAILS.md). כל התוכן הקליני מחכה לאישור הקלינאית,
+> ועד אז מוצג באתר פס "גרסת טיוטה".
+
+## הרצה מקומית
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # למלא לפי הצורך
+npm run dev                  # http://localhost:3000
+npm run build && npm start   # בדיקת גרסת production
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## איפה עורכים מה
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| מה | איפה |
+|---|---|
+| שם, הסמכות, טלפון, WhatsApp, דוא״ל, שעות, אזורי שירות, מחיר | `src/content/site.ts` |
+| אישור התוכן הקליני (מסיר את פס הטיוטה) | `site.clinicalContentApproved = true` ב-`src/content/site.ts` |
+| סימנים, "הידעתם?", מיתוסים, תרחישים, שלבי ההערכה, מצבים דחופים | `src/content/clinical.ts` |
+| שאלות השאלון וסימני האזהרה | `src/content/questionnaire.ts` |
+| שאלות נפוצות | `src/content/faq.ts` |
+| מאגר המקורות | `src/content/sources.ts` |
+| מאמרים | `content/articles/*.md` |
+| צבעים, גופנים, ריווחים | `src/app/globals.css` |
+| תפריט וכפתורי פעולה | `src/components/layout/nav.ts` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+כל שדה שעדיין `null` מוצג באתר כתגית מקווקוות "להשלמה: ...", כך שאי אפשר לפספס אותו ואף פרט אינו מומצא.
 
-## Learn More
+### הוספת מאמר
 
-To learn more about Next.js, take a look at the following resources:
+1. מעתיקים קובץ קיים ב-`content/articles/` ונותנים לו שם באנגלית (שם הקובץ הוא כתובת העמוד).
+2. מעדכנים את ה-frontmatter: `title`, `description` (תיאור לגוגל), `summary` ("בקצרה"), `category`, `updated`,
+   `order`, `sources` (מזהים מתוך `sources.ts`), `related` (שמות קבצים של מאמרים קשורים).
+3. כותבים את הגוף ב-Markdown, עם כותרות `##`. תוכן העניינים, תאריך העדכון, רשימת המקורות, קריאה להמשך,
+   ההבהרה הרפואית והנתונים המובנים נוצרים אוטומטית. המאמר נכנס לבד ל-sitemap ולמרכז הידע.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### תמונות
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+כל מקום לתמונה מוצג כרגע כמסגרת עם תיאור הצילום הדרוש (`PhotoSlot`). כדי להציב תמונה, מעבירים `src`
+לרכיב (או ממלאים `clinician.photo` ב-`site.ts`) ושמים את הקובץ ב-`public/`.
 
-## Deploy on Vercel
+## טופס יצירת קשר
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- אימות בצד לקוח ושרת (zod), מלכודת honeypot, זמן מילוי מינימלי והגבלת קצב לפי IP.
+- אין שדה רפואי, ושום דבר לא נשמר בשרת. פרטים אישיים אינם נכתבים ללוגים.
+- שליחה דרך Resend (`RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL`) או webhook (`CONTACT_WEBHOOK_URL`).
+- בלי הגדרה: בפיתוח הטופס מתקבל ולא נשלח; ב-production מוצגת הודעה שהטופס עדיין אינו מחובר.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+הגבלת הקצב נשמרת בזיכרון של כל מופע שרת. אם יגיע ספאם רב, אפשר להוסיף Vercel Firewall או Upstash Ratelimit.
+
+## פרטיות ומדידה
+
+- תשובות השאלון מעובדות בדפדפן בלבד, לא נשמרות ולא נשלחות לשום מקום.
+- מדידה אופציונלית עם Plausible (בלי עוגיות), רק אם מוגדר `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`. נמדדים רק אירועים
+  קבועים: שליחת טופס, לחיצה על טלפון או WhatsApp, השלמת שאלון והשלמת חידון (בלי תוכן התשובות).
+- העדפות נגישות נשמרות ב-localStorage במכשיר.
+
+## נגישות
+
+תפריט נגישות (גודל טקסט, ניגודיות, עצירת תנועה), תמיכה מלאה במקלדת, `prefers-reduced-motion`, מצב כהה,
+כותרות היררכיות ותוויות לכל השדות. נבדק עם axe-core (WCAG 2.2 AA) בתצוגת מחשב, נייד, מצב בהיר ומצב כהה.
+
+## פריסה ב-Vercel
+
+1. מייבאים את הריפו ב-Vercel (Framework: Next.js, ללא הגדרות נוספות).
+2. מגדירים את משתני הסביבה מתוך `.env.example`, ובמיוחד `NEXT_PUBLIC_SITE_URL`.
+3. מחברים דומיין. ה-sitemap זמין ב-`/sitemap.xml` ואפשר להגיש אותו ב-Google Search Console.
